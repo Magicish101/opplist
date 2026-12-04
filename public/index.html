@@ -402,6 +402,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 .cvsrc li{line-height:1.45}
 .cvnote{font-size:13px;color:var(--mute);margin-top:8px}
 .srcTag.former{color:#8430ce;border-color:#c58af9}.srcTag.news{color:#b06000;border-color:#f9ab00}.srcTag.consultant{border-style:dashed}
+.opt.anyopt{font-weight:600;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -878,8 +879,10 @@ function renderDD(){
     b.classList.toggle('on',!!names.length);
     b.classList.toggle('req',(f.k==='grade'||f.k==='area')&&!names.length);
     const counts=Object.fromEntries(f.opts.map(([v])=>[v,D.filter(x=>passes(x,f.k)&&f.test(x,f.single?v:new Set([v]))).length]));
-    p.innerHTML=(f.note?`<div class="note">${esc(f.note)}</div>`:'')+f.opts.map(([v,l])=>`<label class="opt${counts[v]?'':' zero'}"><input type="${f.single?'radio':'checkbox'}" name="f-${f.k}" value="${esc(v)}"${sel.has(v)?' checked':''}>${esc(l)}<span class="ct">${counts[v]}</span></label>`).join('')+
-      (f.single&&sel.size?`<label class="opt"><input type="radio" name="f-${f.k}" value=""> Any</label>`:'');
+    const anyN=D.filter(x=>passes(x,f.k)).length;
+    p.innerHTML=(f.note?`<div class="note">${esc(f.note)}</div>`:'')+
+      `<label class="opt anyopt"><input type="${f.single?'radio':'checkbox'}" name="f-${f.k}" value="__any"${sel.size?'':' checked'}>Any<span class="ct">${anyN}</span></label>`+
+      f.opts.map(([v,l])=>`<label class="opt${counts[v]?'':' zero'}"><input type="${f.single?'radio':'checkbox'}" name="f-${f.k}" value="${esc(v)}"${sel.has(v)?' checked':''}>${esc(l)}<span class="ct">${counts[v]}</span></label>`).join('');
   }
 }
 $('filters').addEventListener('click',e=>{
@@ -889,7 +892,8 @@ $('filters').addEventListener('click',e=>{
 });
 $('filters').addEventListener('change',e=>{
   const inp=e.target,dd=inp.closest('.dd'),k=dd.dataset.k,f=FILTERS.find(f=>f.k===k);
-  if(f.single){S[k].clear();if(inp.value)S[k].add(inp.value);closeDDs()}
+  if(inp.value==='__any'){S[k].clear();if(f.single)closeDDs()}
+  else if(f.single){S[k].clear();S[k].add(inp.value);closeDDs()}
   else inp.checked?S[k].add(inp.value):S[k].delete(inp.value);
   shown=20;update(k);
 });
