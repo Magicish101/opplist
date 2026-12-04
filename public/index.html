@@ -977,8 +977,8 @@ function readProf(p){return{first:$(p+'First').value.trim().slice(0,40),grade:$(
 function fillProf(p,d){$(p+'First').value=d.first||'';$(p+'Grade').value=d.grade||'';$(p+'Area').value=d.area||''}
 function msg(f,t,err){const m=$(f).querySelector('.lmsg');m.textContent=t||'';m.classList.toggle('err',!!err)}
 function busy(f,on){$(f).querySelectorAll('button').forEach(b=>b.disabled=on)}
-const FERR={'auth/invalid-credential':'That email and password don\'t match an account.','auth/wrong-password':'That email and password don\'t match an account.','auth/user-not-found':'That email and password don\'t match an account.','auth/email-already-in-use':'There\'s already an account with that email. Try signing in instead.','auth/invalid-email':'Please enter a valid email address.','auth/weak-password':'Please use at least 8 characters, with a number.','auth/too-many-requests':'Too many tries. Please wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before you finished.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Sign-in isn\'t set up for this web address yet.','auth/network-request-failed':'Couldn\'t reach the server. Check your connection.','auth/requires-recent-login':'For safety, please sign out, sign back in, and try again.'};
-const ferr=e=>FERR[e&&e.code]||'Something went wrong. Please try again.';
+const FERR={'auth/invalid-credential':'That email and password don\'t match an account.','auth/wrong-password':'That email and password don\'t match an account.','auth/user-not-found':'That email and password don\'t match an account.','auth/email-already-in-use':'There\'s already an account with that email. Try signing in instead.','auth/invalid-email':'Please enter a valid email address.','auth/weak-password':'Please use at least 8 characters, with a number.','auth/too-many-requests':'Too many tries. Please wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before you finished.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Sign-in isn\'t set up for this web address yet.','auth/network-request-failed':'Couldn\'t reach the server. Check your connection.','auth/operation-not-allowed':'This sign-in method isn\'t turned on in Firebase yet.','auth/configuration-not-found':'Sign-in isn\'t turned on in Firebase yet.','auth/cancelled-popup-request':'The Google window was closed before you finished.','auth/internal-error':'Google sign-in hit an error. Please try again.','auth/requires-recent-login':'For safety, please sign out, sign back in, and try again.'};
+const ferr=e=>(FERR[e&&e.code]||'Something went wrong. Please try again.')+(e&&e.code?' ('+e.code.replace('auth/','')+')':'');
 
 let api=null,user=null,prof=null,pending=null,pushT=0;
 function lView(v){const tabs=v==='in'||v==='up';$('lTabs').hidden=!tabs;
@@ -1098,7 +1098,7 @@ if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
     A.onAuthStateChanged(auth,async u=>{let d=null;
       if(u){try{const s=await F.getDoc(ref(u.uid));d=s.exists()?s.data():null}catch(e){}}
       OPP.onUser(u,d)});
-  }catch(e){console.warn('Opplist accounts unavailable',e);OPP.ready(null)}
+  }catch(e){console.warn('Opplist accounts unavailable',e);OPP.ready(null);const o=document.getElementById('lOff');if(o)o.innerHTML='<b>Sign-in couldn\'t load.</b> Check your connection or turn off ad blockers for this site, then refresh. ('+String(e&&e.message||e).slice(0,80).replace(/[<>&]/g,'')+')'}
 }
 </script>
 </body>
