@@ -388,6 +388,14 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 .lside b{color:#202124}
 .lnote{margin:22px 0 0;padding:12px 14px;border-left:3px solid #1a73e8;background:#fff;font-size:14px;color:var(--mute)}
 @media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr);gap:28px}.lform{padding:20px}.l2{grid-template-columns:minmax(0,1fr)}}
+.gbtn{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #c4c7c5;color:#1f1f1f;font-weight:700}
+.gbtn:hover{background:#f8fafd}.gbtn[disabled],.lbtn[disabled]{opacity:.55;cursor:not-allowed}
+.ltabs[hidden],.lside[hidden]{display:none}
+.lbirth{border:0;padding:0;margin:0;min-width:0}.lbirth legend{padding:0}
+.lh2{font-size:19px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.ldel{background:none;border:0;color:#b3261e;text-decoration:underline;font-size:14px;justify-self:start;padding:8px 0;cursor:pointer}
+.lmsg.err{color:#b3261e}
+.chip.cal{background:#e8f0fe;border-color:#d2e3fc;color:#1967d2}
 </style>
 </head>
 <body>
@@ -455,55 +463,90 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 
 <main id="loginView" hidden>
   <div class="in">
-    <p class="crumb"><a href="#top" data-home>Home</a> <span aria-hidden="true">›</span> Sign in</p>
-    <div class="preview" role="note"><b>Preview only.</b> Opplist accounts aren't available yet. This page shows what signing in will look like. Nothing you type here is saved or sent anywhere.</div>
+    <p class="crumb"><a href="#top" data-home>Home</a> <span aria-hidden="true">›</span> <span id="lCrumb">Sign in</span></p>
+    <div class="preview" id="lOff" role="note" hidden><b>Accounts aren't switched on yet.</b> You can keep using Opplist as a guest. Your saved programs stay in this browser.</div>
     <div class="lgrid">
       <section class="lcard" aria-labelledby="lTitle">
-        <div class="ltabs" role="tablist">
+        <div class="ltabs" role="tablist" id="lTabs">
           <button role="tab" id="tabIn" aria-selected="true" aria-controls="fIn">Sign in</button>
           <button role="tab" id="tabUp" aria-selected="false" aria-controls="fUp">Create account</button>
         </div>
         <form id="fIn" class="lform" novalidate aria-labelledby="lTitle">
           <h1 id="lTitle">Sign in to Opplist</h1>
-          <p class="lsub">Pick up where you left off: your saved programs, profile and deadline list.</p>
+          <p class="lsub">Pick up where you left off: your saved programs, grade and area.</p>
+          <button type="button" class="gbtn lbtn" data-google><svg viewBox="0 0 48 48" aria-hidden="true" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
+          <div class="or"><span>or use email</span></div>
           <label class="lf" for="inEmail">Email address</label>
-          <input id="inEmail" type="email" autocomplete="off" placeholder="you@example.com">
-          <div class="lrow"><label class="lf" for="inPw">Password</label><a href="#login" class="lsm" data-fake="reset">Forgot password?</a></div>
-          <div class="pw"><input id="inPw" type="password" autocomplete="off"><button type="button" class="eye" data-eye="inPw" aria-label="Show password">Show</button></div>
-          <label class="lchk"><input type="checkbox"> Keep me signed in on this device</label>
+          <input id="inEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          <div class="lrow"><label class="lf" for="inPw">Password</label><a href="#login" class="lsm" id="lReset">Forgot password?</a></div>
+          <div class="pw"><input id="inPw" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye="inPw" aria-label="Show password">Show</button></div>
           <button class="cta lbtn" type="submit">Sign in</button>
           <p class="lmsg" role="status"></p>
-          <div class="or"><span>or</span></div>
           <button type="button" class="ghost lbtn" data-home>Continue as a guest</button>
           <p class="lfoot">New to Opplist? <a href="#login" data-tab="up">Create a free account</a></p>
         </form>
         <form id="fUp" class="lform" novalidate hidden>
           <h1>Create your free account</h1>
-          <p class="lsub">Save programs, get matched to your grade and area, and keep your deadlines in one list.</p>
-          <div class="l2"><div><label class="lf" for="upFirst">First name</label><input id="upFirst" type="text" autocomplete="off"></div>
+          <p class="lsub">For students 13 and older. Younger students can browse and save programs without an account.</p>
+          <button type="button" class="gbtn lbtn" data-google><svg viewBox="0 0 48 48" aria-hidden="true" width="18" height="18"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button>
+          <div class="or"><span>or use email</span></div>
+          <div class="l2"><div><label class="lf" for="upFirst">First name</label><input id="upFirst" type="text" autocomplete="given-name" maxlength="40"></div>
           <div><label class="lf" for="upGrade">Grade</label><select id="upGrade"><option value="">Choose…</option></select></div></div>
           <label class="lf" for="upArea">Where you live or go to school</label>
           <select id="upArea"><option value="">Choose…</option></select>
+          <fieldset class="lbirth"><legend class="lf">Birth month and year</legend>
+          <div class="l2"><select id="upBM" aria-label="Birth month"><option value="">Month…</option></select><select id="upBY" aria-label="Birth year"><option value="">Year…</option></select></div></fieldset>
+          <p class="lsm">Only used to check you're 13 or older. It isn't saved.</p>
           <label class="lf" for="upEmail">Email address</label>
-          <input id="upEmail" type="email" autocomplete="off" placeholder="you@example.com">
+          <input id="upEmail" type="email" autocomplete="email" placeholder="you@example.com">
           <label class="lf" for="upPw">Create a password</label>
-          <div class="pw"><input id="upPw" type="password" autocomplete="off" aria-describedby="pwHint"><button type="button" class="eye" data-eye="upPw" aria-label="Show password">Show</button></div>
+          <div class="pw"><input id="upPw" type="password" autocomplete="new-password" aria-describedby="pwHint"><button type="button" class="eye" data-eye="upPw" aria-label="Show password">Show</button></div>
           <p class="lsm" id="pwHint">At least 8 characters, with a number.</p>
-          <label class="lchk"><input type="checkbox"> I'm 13 or older, or I have a parent's or guardian's permission</label>
           <button class="cta lbtn" type="submit">Create account</button>
           <p class="lmsg" role="status"></p>
           <p class="lfoot">Already have an account? <a href="#login" data-tab="in">Sign in</a></p>
+        </form>
+        <form id="fProf" class="lform" novalidate hidden>
+          <h1>Almost done</h1>
+          <p class="lsub">Tell us a little about you so Opplist can show programs that fit.</p>
+          <div class="l2"><div><label class="lf" for="pFirst">First name</label><input id="pFirst" type="text" autocomplete="given-name" maxlength="40"></div>
+          <div><label class="lf" for="pGrade">Grade</label><select id="pGrade"><option value="">Choose…</option></select></div></div>
+          <label class="lf" for="pArea">Where you live or go to school</label>
+          <select id="pArea"><option value="">Choose…</option></select>
+          <fieldset class="lbirth"><legend class="lf">Birth month and year</legend>
+          <div class="l2"><select id="pBM" aria-label="Birth month"><option value="">Month…</option></select><select id="pBY" aria-label="Birth year"><option value="">Year…</option></select></div></fieldset>
+          <p class="lsm">Only used to check you're 13 or older. It isn't saved.</p>
+          <button class="cta lbtn" type="submit">Finish</button>
+          <p class="lmsg" role="status"></p>
+          <button type="button" class="ghost lbtn" data-signout>Cancel and sign out</button>
+        </form>
+        <form id="fAcct" class="lform" novalidate hidden>
+          <h1>Hi, <span id="aName"></span></h1>
+          <p class="lsub">Signed in as <b id="aEmail"></b>. Your saved list syncs to every device you sign in on.</p>
+          <div class="l2"><div><label class="lf" for="aFirst">First name</label><input id="aFirst" type="text" autocomplete="given-name" maxlength="40"></div>
+          <div><label class="lf" for="aGrade">Grade</label><select id="aGrade"><option value="">Choose…</option></select></div></div>
+          <label class="lf" for="aArea">Where you live or go to school</label>
+          <select id="aArea"><option value="">Choose…</option></select>
+          <button class="cta lbtn" type="submit">Save changes</button>
+          <p class="lmsg" role="status"></p>
+          <h2 class="lh2">Deadline reminders</h2>
+          <p class="lsm">Add your saved programs' deadlines to Google Calendar, Apple Calendar or Outlook. Each one comes with reminders two weeks and two days before it closes.</p>
+          <button type="button" class="ghost lbtn" data-cal>Download calendar reminders</button>
+          <p class="lmsg" id="aCalMsg" role="status"></p>
+          <h2 class="lh2">Account</h2>
+          <button type="button" class="ghost lbtn" data-signout>Sign out</button>
+          <button type="button" class="ldel" id="aDel">Delete my account</button>
         </form>
       </section>
       <aside class="lside">
         <h2>Why create an account?</h2>
         <ul>
           <li><b>Save programs everywhere.</b> Your saved list follows you from your laptop to your phone.</li>
-          <li><b>Deadline reminders.</b> Get a heads-up two weeks before a saved program closes.</li>
-          <li><b>Matches that stay set.</b> Your grade, area and interests are remembered, so results fit you right away.</li>
+          <li><b>Matches that stay set.</b> Your grade and area are remembered, so results fit you right away.</li>
+          <li><b>Deadline reminders.</b> Put every saved deadline on your calendar with reminders two weeks and two days before.</li>
           <li><b>Always free.</b> Opplist will never charge students.</li>
         </ul>
-        <p class="lnote">Opplist only asks for what it needs: a first name, grade, area and email. It never asks for your school ID, address or phone number.</p>
+        <p class="lnote">Opplist stores only your first name, grade, area, email and saved list. Your birth month and year are only used to check that you're 13 or older. You can delete your account anytime.</p>
       </aside>
     </div>
   </div>
@@ -520,7 +563,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
   <div class="fcols">
     <div><b class="fl">Opplist</b><p>Student Opportunity Directory<br>Serving students across California: the Bay Area, Sacramento & Central Valley, Central Coast, Los Angeles & Orange County, Inland Empire and San Diego.</p></div>
     <div><b>Directory</b><ul><li><a href="#search">Search opportunities</a></li><li><a href="#types">Browse by type</a></li><li><a href="#how">How it works</a></li></ul></div>
-    <div><b>Using this site</b><ul><li>Saved programs stay in this browser only</li><li>Listings last checked December 3, 2026</li><li>Confirm all details on official sites</li></ul></div>
+    <div><b>Using this site</b><ul><li>Sign in to sync saved programs</li><li>Listings last checked December 3, 2026</li><li>Confirm all details on official sites</li></ul></div>
   </div>
   <p class="legal">© 2026 Opplist. Independent student project. Program names belong to their respective organizations. Information is provided as-is for general guidance and may change without notice.</p>
 </div></footer>
@@ -713,7 +756,7 @@ const COSTL={free:'Free',paid:'Pays you',fee:'You pay',check:'Cost not listed'};
 /* saved (this browser only) */
 let saved=new Set();
 try{saved=new Set(JSON.parse(localStorage.getItem('baybound.saved')||'[]'))}catch(e){}
-function persist(){try{localStorage.setItem('baybound.saved',JSON.stringify([...saved]))}catch(e){}$('savedN').textContent=saved.size;$('savedN').hidden=!saved.size}
+function persist(){try{localStorage.setItem('baybound.saved',JSON.stringify([...saved]))}catch(e){}$('savedN').textContent=saved.size;$('savedN').hidden=!saved.size;if(window.OPP)OPP.push()}
 
 /* filter definitions: key, label, options, single?, predicate */
 const eligName=x=>x.elig.length===NORCAL.length&&NORCAL.every(r=>x.elig.includes(r))?'Northern California':x.elig.map(r=>AREAS[r]).join(' / ');
@@ -792,12 +835,13 @@ $('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{qText=$
 /* chips */
 function renderChips(){
   const c=[];
-  if(savedOnly)c.push(`<button class="chip" data-k="saved">Saved only <i>×</i></button>`);
+  if(savedOnly)c.push(`<button class="chip" data-k="saved">Saved only <i>×</i></button>`,`<button class="chip cal" data-cal>Add deadlines to my calendar</button>`);
   if(qText)c.push(`<button class="chip" data-k="q">“${esc(qText)}” <i>×</i></button>`);
   for(const f of FILTERS)for(const [v,l] of f.opts)if(S[f.k].has(v))c.push(`<button class="chip" data-k="${f.k}" data-v="${esc(v)}" aria-label="Remove ${esc(f.l)}: ${esc(l)}">${esc(f.l)}: ${esc(l)} <i>×</i></button>`);
   $('chips').innerHTML=c.join('')+(c.length?'<button class="clear" id="clearAll">Clear all</button>':'');
 }
 $('chips').addEventListener('click',e=>{
+  if(e.target.closest('[data-cal]'))return;
   if(e.target.closest('#clearAll')){for(const k in S)S[k].clear();qText='';$('q').value='';$('qhint').textContent='';savedOnly=false;navState();update();return}
   const ch=e.target.closest('.chip');if(!ch)return;
   const k=ch.dataset.k;
@@ -918,24 +962,143 @@ $('stSoon').textContent=live.filter(x=>x.w.conf?x.w.days<=60:!x.w.roll&&x.w.k-to
 
 persist();update();
 
-/* login preview (design only: values are never stored or sent) */
-$('upGrade').innerHTML+=GR.map(g=>`<option value="${g}">${g}th grade</option>`).join('');
-$('upArea').innerHTML+=FILTERS[1].opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
-function setTab(up){$('tabIn').setAttribute('aria-selected',!up);$('tabUp').setAttribute('aria-selected',up);$('fIn').hidden=up;$('fUp').hidden=!up;document.querySelectorAll('.lmsg').forEach(m=>m.textContent='')}
+/* accounts (Firebase, wired up by the module script below) */
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const YR=new Date().getFullYear();
+['up','p','a'].forEach(p=>{
+  $(p+'Grade').innerHTML+=GR.map(g=>`<option value="${g}">${g}th grade</option>`).join('');
+  $(p+'Area').innerHTML+=FILTERS[1].opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+  if($(p+'BM')){$(p+'BM').innerHTML+=MON.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+    for(let y=YR-5;y>=YR-25;y--)$(p+'BY').innerHTML+=`<option value="${y}">${y}</option>`}
+});
+function is13(p){const m=+$(p+'BM').value,y=+$(p+'BY').value;if(!m||!y)return null;
+  const n=new Date();let age=n.getFullYear()-y;if(n.getMonth()+1<=m)age--;return age>=13}
+function readProf(p){return{first:$(p+'First').value.trim().slice(0,40),grade:$(p+'Grade').value,area:$(p+'Area').value}}
+function fillProf(p,d){$(p+'First').value=d.first||'';$(p+'Grade').value=d.grade||'';$(p+'Area').value=d.area||''}
+function msg(f,t,err){const m=$(f).querySelector('.lmsg');m.textContent=t||'';m.classList.toggle('err',!!err)}
+function busy(f,on){$(f).querySelectorAll('button').forEach(b=>b.disabled=on)}
+const FERR={'auth/invalid-credential':'That email and password don\'t match an account.','auth/wrong-password':'That email and password don\'t match an account.','auth/user-not-found':'That email and password don\'t match an account.','auth/email-already-in-use':'There\'s already an account with that email. Try signing in instead.','auth/invalid-email':'Please enter a valid email address.','auth/weak-password':'Please use at least 8 characters, with a number.','auth/too-many-requests':'Too many tries. Please wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before you finished.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'Sign-in isn\'t set up for this web address yet.','auth/network-request-failed':'Couldn\'t reach the server. Check your connection.','auth/requires-recent-login':'For safety, please sign out, sign back in, and try again.'};
+const ferr=e=>FERR[e&&e.code]||'Something went wrong. Please try again.';
+
+let api=null,user=null,prof=null,pending=null,pushT=0;
+function lView(v){const tabs=v==='in'||v==='up';$('lTabs').hidden=!tabs;
+  $('fIn').hidden=v!=='in';$('fUp').hidden=v!=='up';$('fProf').hidden=v!=='prof';$('fAcct').hidden=v!=='acct';
+  $('tabIn').setAttribute('aria-selected',v==='in');$('tabUp').setAttribute('aria-selected',v==='up');
+  $('lCrumb').textContent=v==='acct'?'Your account':v==='prof'?'Finish your profile':'Sign in';
+  document.querySelector('.lside').hidden=v==='acct';
+  ['fIn','fUp','fProf','fAcct'].forEach(f=>msg(f,''));$('aCalMsg').textContent=''}
+function setTab(up){lView(up?'up':'in')}
+function navUser(){const n=$('navLogin');n.textContent=user&&prof?(prof.first||'Account'):'Sign in'}
+function applyProf(){let ch=false;
+  if(prof.grade&&!S.grade.size){S.grade.add(prof.grade);ch=true}
+  if(prof.area&&!S.area.size){S.area.add(prof.area);ch=true}
+  if(ch){shown=20;update()}}
+function showAccount(){fillProf('a',prof);$('aName').textContent=prof.first||'there';$('aEmail').textContent=user.email||'';lView('acct')}
+window.OPP={
+  ready(a){api=a;if(!a){$('lOff').hidden=false;document.querySelectorAll('#loginView form button').forEach(b=>{if(!b.hasAttribute('data-home'))b.disabled=true})}},
+  async onUser(u,doc){user=u;prof=null;
+    if(!u){navUser();if(location.hash==='#login')lView('in');return}
+    if(!doc&&pending){doc=pending;pending=null;try{await api.save(u.uid,{...doc,saved:[...saved]})}catch(e){}}
+    if(!doc){navUser();location.hash='#login';route();fillProf('p',{first:(u.displayName||'').split(' ')[0]});lView('prof');return}
+    prof=doc;const merged=new Set([...(doc.saved||[]),...saved].filter(n=>D.some(x=>x.n===n)));
+    saved.clear();merged.forEach(n=>saved.add(n));persist();OPP.push(true);
+    applyProf();navUser();update();if(location.hash==='#login')showAccount()},
+  push(now){if(!api||!user||!prof)return;clearTimeout(pushT);
+    pushT=setTimeout(()=>api.save(user.uid,{saved:[...saved]}).catch(()=>{}),now?0:800)}
+};
 $('tabIn').addEventListener('click',()=>setTab(false));$('tabUp').addEventListener('click',()=>setTab(true));
 document.querySelectorAll('[data-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.tab==='up')}));
 document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.eye),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',s?'Hide password':'Show password')}));
-['fIn','fUp'].forEach(id=>$(id).addEventListener('submit',e=>{e.preventDefault();
-  const f=$(id);f.querySelectorAll('input[type=password],input[type=email],input[type=text]').forEach(i=>i.value='');
-  f.querySelector('.lmsg').textContent='Accounts are coming soon. This is a preview, so nothing was saved. You can keep using Opplist as a guest.'}));
-document.querySelectorAll('[data-fake]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('fIn').querySelector('.lmsg').textContent='Password reset will be available once accounts launch.'}));
+document.querySelectorAll('[data-google]').forEach(b=>b.addEventListener('click',async()=>{const f=b.closest('form').id;
+  if(!api)return;msg(f,'');busy(f,true);try{await api.google()}catch(e){msg(f,ferr(e),true)}busy(f,false)}));
+$('fIn').addEventListener('submit',async e=>{e.preventDefault();if(!api)return;
+  const em=$('inEmail').value.trim(),pw=$('inPw').value;
+  if(!em||!pw)return msg('fIn','Enter your email and password.',true);
+  busy('fIn',true);try{await api.signIn(em,pw);$('inPw').value=''}catch(err){msg('fIn',ferr(err),true)}busy('fIn',false)});
+$('lReset').addEventListener('click',async e=>{e.preventDefault();if(!api)return;const em=$('inEmail').value.trim();
+  if(!em)return msg('fIn','Type your email address above, then click "Forgot password?" again.',true);
+  try{await api.reset(em);msg('fIn','If there\'s an account for '+em+', a reset link is on its way. Check your inbox and spam folder.')}catch(err){msg('fIn',ferr(err),true)}});
+function checkProf(f,p){const d=readProf(p);
+  if(!d.first)return msg(f,'Please enter your first name.',true),null;
+  if(!d.grade||!d.area)return msg(f,'Please choose your grade and area.',true),null;
+  const ok=is13(p);if(ok===null)return msg(f,'Please choose your birth month and year.',true),null;
+  if(!ok)return msg(f,'Sorry, Opplist accounts are for students 13 and older. You can still browse and save programs without an account. They\'ll stay in this browser.',true),false;
+  return d}
+$('fUp').addEventListener('submit',async e=>{e.preventDefault();if(!api)return;
+  const d=checkProf('fUp','up');if(!d)return;
+  const em=$('upEmail').value.trim(),pw=$('upPw').value;
+  if(!em)return msg('fUp','Please enter your email address.',true);
+  if(pw.length<8||!/\d/.test(pw))return msg('fUp','Please use at least 8 characters, with a number.',true);
+  busy('fUp',true);pending=d;try{await api.signUp(em,pw);$('upPw').value=''}catch(err){pending=null;msg('fUp',ferr(err),true)}busy('fUp',false)});
+$('fProf').addEventListener('submit',async e=>{e.preventDefault();if(!api||!user)return;
+  const d=checkProf('fProf','p');
+  if(d===false){busy('fProf',true);try{await api.remove(user.uid)}catch(err){await api.signOut()}busy('fProf',false);lView('in');msg('fIn','Sorry, Opplist accounts are for students 13 and older. You can still browse and save programs as a guest.',true);return}
+  if(!d)return;busy('fProf',true);
+  try{await api.save(user.uid,{...d,saved:[...saved]});await OPP.onUser(user,{...d,saved:[...saved]})}catch(err){msg('fProf',ferr(err),true)}busy('fProf',false)});
+$('fAcct').addEventListener('submit',async e=>{e.preventDefault();if(!api||!user)return;
+  const d=readProf('a');if(!d.first)return msg('fAcct','Please enter your first name.',true);
+  busy('fAcct',true);try{await api.save(user.uid,d);Object.assign(prof,d);$('aName').textContent=d.first;navUser();
+    S.grade.clear();S.area.clear();applyProf();msg('fAcct','Saved.')}catch(err){msg('fAcct',ferr(err),true)}busy('fAcct',false)});
+document.querySelectorAll('[data-signout]').forEach(b=>b.addEventListener('click',async()=>{if(api)await api.signOut();lView('in')}));
+$('aDel').addEventListener('click',async()=>{if(!api||!user)return;
+  if(!confirm('Delete your Opplist account? Your profile and synced saved list will be erased. Programs saved in this browser will stay here.'))return;
+  busy('fAcct',true);try{await api.remove(user.uid);lView('in');msg('fIn','Your account was deleted.')}catch(err){msg('fAcct',ferr(err),true)}busy('fAcct',false)});
+
+/* calendar reminders (.ics) for saved programs with confirmed dates */
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+function calendar(){
+  const list=[...saved].map(n=>D.find(x=>x.n===n)).filter(Boolean);
+  const dated=list.filter(x=>x.d.date&&parse(x.d.date)>=today),skip=list.length-dated.length;
+  if(!dated.length)return{n:0,skip};
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Opplist//Deadlines//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Opplist deadlines'];
+  dated.forEach((x,i)=>{const s=parse(x.d.date),e=new Date(s);e.setDate(e.getDate()+1);
+    L.push('BEGIN:VEVENT','UID:'+ymd(s)+'-'+i+'-'+x.n.replace(/[^a-z0-9]/gi,'').slice(0,30)+'@opplist','DTSTAMP:'+stamp,
+      'DTSTART;VALUE=DATE:'+ymd(s),'DTEND;VALUE=DATE:'+ymd(e),'SUMMARY:'+icsEsc('Deadline: '+x.n),
+      'DESCRIPTION:'+icsEsc((x.dn||'')+'\nApply: '+x.u),'URL:'+x.u,
+      'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P14D','DESCRIPTION:'+icsEsc(x.n+' closes in 2 weeks'),'END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P2D','DESCRIPTION:'+icsEsc(x.n+' closes in 2 days'),'END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));
+    a.download='opplist-deadlines.ics';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  return{n:dated.length,skip}}
+function calText(r){if(!r.n)return'None of your saved programs has a confirmed upcoming deadline yet. Save some programs with a posted date, then try again.';
+  return`Downloaded ${r.n} deadline${r.n>1?'s':''}. Open the file to add ${r.n>1?'them':'it'} to your calendar.`+(r.skip?` ${r.skip} saved program${r.skip>1?'s don\'t':' doesn\'t'} have a confirmed date yet, so ${r.skip>1?'they weren\'t':'it wasn\'t'} included.`:'')}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cal]');if(!c)return;e.preventDefault();
+  const t=calText(calendar());if(c.closest('#fAcct'))$('aCalMsg').textContent=t;else{$('rc').textContent=t}});
 function route(){const login=location.hash==='#login';$('loginView').hidden=!login;$('main').hidden=login;document.querySelector('.about').hidden=login;
   $('navLogin').setAttribute('aria-current',login);
-  if(login){$('navSearch').setAttribute('aria-current','false');$('navSaved').setAttribute('aria-current','false')}else navState();if(login){window.scrollTo(0,0);setTimeout(()=>$('inEmail').focus(),50)}}
+  if(login){$('navSearch').setAttribute('aria-current','false');$('navSaved').setAttribute('aria-current','false')}else navState();if(login){window.scrollTo(0,0);if(user&&prof)showAccount();else if(user)lView('prof');else if($('fIn').hidden&&$('fUp').hidden)lView('in');setTimeout(()=>{const f=document.querySelector('#loginView form:not([hidden]) input');if(f)f.focus()},50)}}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash='';route();window.scrollTo(0,0)}));
 ['navSearch','navSaved','navHow','navAbout','navMatch'].forEach(id=>$(id).addEventListener('click',()=>{if(location.hash==='#login'){history.replaceState(null,'',' ');route()}},true));
 route();
+}
+</script>
+<script type="module">
+/* Firebase setup: paste your web app config between the braces in FIREBASE_CONFIG. */
+const FIREBASE_CONFIG=null;
+const OPP=window.OPP;
+if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
+  try{
+    const V='11.0.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+    const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+    const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
+    const ref=uid=>F.doc(db,'users',uid);
+    OPP.ready({
+      google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
+      signIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
+      signUp:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),
+      reset:e=>A.sendPasswordResetEmail(auth,e),
+      signOut:()=>A.signOut(auth),
+      save:(uid,d)=>F.setDoc(ref(uid),{...d,updated:F.serverTimestamp()},{merge:true}),
+      remove:async uid=>{await F.deleteDoc(ref(uid));await A.deleteUser(auth.currentUser)}
+    });
+    A.onAuthStateChanged(auth,async u=>{let d=null;
+      if(u){try{const s=await F.getDoc(ref(u.uid));d=s.exists()?s.data():null}catch(e){}}
+      OPP.onUser(u,d)});
+  }catch(e){console.warn('Opplist accounts unavailable',e);OPP.ready(null)}
 }
 </script>
 </body>
