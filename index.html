@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opplist — Student Opportunity Directory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<style>
+/* VOICE: a clear, friendly search tool for teens; no fluff.
+   IDEA: an opportunity database you search like a store: search box, filter dropdowns, result cards.
+   PICTURE: a hero with a drawn Golden Gate and hills, then the search panel itself.
+   COLOUR and TYPE: bay teal primary, fog ground, bridge orange accent; Inter Tight + Inter.
+   LAYOUT: nav, hero, search + filters, chips, result list, detail dialog; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ef,#121518);--panel:light-dark(#ffffff,#1b1f24);--ink:light-dark(#18232c,#e9ecef);--mute:light-dark(#5e6973,#9aa5ae);
+--line:light-dark(#e1e3e4,#2d343b);--pri:light-dark(#2c6e8e,#6fb3d3);--pri2:light-dark(#22566f,#8cc6e0);--prisoft:light-dark(#e3eff5,#1d3340);
+--acc:light-dark(#d5532b,#ff8a62);--blue:light-dark(#dfe6fb,#26304d);--blueink:light-dark(#2b3f85,#b9c7f5);
+--amber:light-dark(#fdebc8,#41331a);--amberink:light-dark(#8a5300,#f3c77a);--ok:light-dark(#1f6b48,#71d3a5);--okbg:light-dark(#e1f2e9,#173328);--red:light-dark(#b3301f,#ff8a77);--redbg:light-dark(#fbe4df,#3d1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pri)}
+button{font:inherit;color:inherit;cursor:pointer}
+.in{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:8px;min-height:64px}
+.logo{display:flex;align-items:center;gap:8px;font:800 22px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo svg{width:34px;height:34px}
+.logo .wm span{color:var(--pri)}
+.badge[hidden]{display:none}
+.nl{background:none;border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;font-size:15px;color:var(--ink)}
+.nl:hover,.nl[aria-current=true]{background:var(--bg)}
+.nl,.cta{white-space:nowrap;display:inline-flex;align-items:center}
+@media(max-width:420px){nav .cta{padding:8px 12px;font-size:14px}.logo{font-size:19px}.logo svg{width:30px;height:30px}.nl{padding:8px 10px}}
+.cta{background:var(--pri);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.cta:hover{background:var(--pri2)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;padding:0 6px;margin-left:4px}
+/* hero */
+.hero{background:var(--bg)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:clamp(32px,6vw,72px)}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;color:var(--pri);text-wrap:balance;letter-spacing:-.01em}
+.hero p{font-size:17px;max-width:52ch;margin:16px 0 22px;color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:18px}
+.stats b{color:var(--ink);font-size:18px;font-family:"Inter Tight",sans-serif;margin-right:4px}
+.art svg{width:100%;height:auto;display:block}
+/* search */
+.search{padding-block:34px 18px}
+.search h2{text-align:center;color:var(--pri);font-size:28px;margin-bottom:18px}
+.sbox{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--panel);min-height:50px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sbox svg{width:18px;height:18px;flex:none;stroke:var(--mute);fill:none;stroke-width:2}
+.sbox input{flex:1;border:0;background:transparent;font:16px Inter,sans-serif;color:var(--ink);min-height:48px;outline:none}
+.sbox:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--prisoft)}
+.hintq{font-size:13px;color:var(--mute);margin:6px 16px 0;min-height:18px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.dd{position:relative}
+.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;font-size:14px;text-align:left}
+.ddb .lab{color:var(--mute)}.ddb .val{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.ddb::after{content:"";width:7px;height:7px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-2px);flex:none}
+.ddb.on{border-color:var(--pri);background:var(--prisoft)}
+.ddb.req{border-color:var(--acc)}
+.ddp{position:absolute;z-index:15;top:calc(100% + 4px);left:0;min-width:100%;width:max-content;max-width:300px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;max-height:330px;overflow:auto}
+.ddp[hidden]{display:none}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;font-size:14px;cursor:pointer;min-height:38px}
+.opt:hover{background:var(--bg)}
+.opt input{width:17px;height:17px;accent-color:var(--pri);margin:0;flex:none}
+.opt .ct{margin-left:auto;color:var(--mute);font-size:13px;padding-left:12px}
+.opt.zero{opacity:.45}
+.ddp .note{font-size:12px;color:var(--mute);padding:6px 10px 4px}
+.chipsrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;min-height:30px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--prisoft);color:var(--pri2);border:0;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600}
+.chip i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:15px}
+.chip:hover i{background:rgba(0,0,0,.08)}
+.clear{background:none;border:0;color:var(--acc);font-weight:600;font-size:13px;text-decoration:underline;padding:4px 6px}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.rc{font-size:15px;font-weight:600}.rc small{font-weight:400;color:var(--mute);font-size:13px;display:block}
+.sortw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.sortw select{font:14px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;background:var(--panel);color:var(--ink)}
+/* results */
+.results{background:var(--bg);padding-block:22px 48px;border-top:1px solid var(--line)}
+.list{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card:hover{border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}
+.mono{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 15px "Inter Tight",sans-serif;letter-spacing:.02em}
+.org{font-size:13px;color:var(--mute);margin:0}
+.card h3{font-size:18px;line-height:1.25;margin:1px 0 4px}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button:hover{text-decoration:underline}
+.card h3 button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.sn{margin:0 0 10px;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px}
+.loc{display:inline-flex;align-items:center;gap:4px;color:var(--mute)}
+.loc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 8px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.p-date{background:var(--blue);color:var(--blueink)}
+.p-usual{background:var(--bg);color:var(--mute);border:1px dashed var(--line)}
+.p-soon{background:var(--amber);color:var(--amberink)}
+.p-free,.p-paid{background:var(--okbg);color:var(--ok)}
+.p-fee{background:var(--redbg);color:var(--red)}
+.p-check{background:var(--bg);color:var(--mute)}
+.p-type{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.bars{display:inline-flex;gap:2px}.bars i{width:10px;height:6px;border-radius:2px;background:var(--line)}
+.l1 .on,.l2 .on{background:var(--ok)}.l3 .on{background:#d19a1a}.l4 .on,.l5 .on{background:var(--red)}
+.acts{display:flex;align-items:center;gap:8px}
+.view{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600;font-size:14px;white-space:nowrap}
+.view:hover{background:var(--pri2)}
+.save{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center}
+.save svg{width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2}
+.save[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.more{display:block;margin:16px auto 0}
+/* dialogs */
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 32px);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,25,35,.55)}
+.dh{display:flex;gap:14px;align-items:flex-start;padding:22px 22px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.dh h2{font-size:22px;line-height:1.2}
+.x{margin-left:auto;background:none;border:0;font-size:26px;line-height:1;width:44px;height:44px;border-radius:8px;flex:none}
+.x:hover{background:var(--bg)}
+.db{padding:18px 22px 22px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.fact{background:var(--bg);border-radius:10px;padding:10px 12px}
+.fact dt{font-size:12px;color:var(--mute);font-weight:600}
+.fact dd{margin:2px 0 0;font-weight:600;font-size:15px}
+.db h3{font-size:15px;margin:16px 0 4px}
+.db p{margin:0 0 8px;font-size:15px}
+.why{color:var(--ok);font-weight:600;font-size:14px}
+.srcTag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute);font-weight:600}
+.srcTag.official{color:var(--ok);border-color:var(--ok)}.srcTag.guess{border-style:dashed}
+.dlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dlinks a{text-decoration:none}
+.ghost{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600;font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+/* match wizard */
+.wz{padding:18px 22px 22px}
+.wz .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.wz label.f{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.wz select,.wz input[type=text]{width:100%;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:46px;background:var(--panel);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 12px}
+.tile{position:relative;border:0;border-radius:12px;padding:12px;min-height:84px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.tile::before{content:"";position:absolute;right:-24%;bottom:-40%;width:80%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.15)}
+.tile b{font:700 15px/1.15 "Inter Tight",sans-serif;position:relative}.tile small{font-size:12px;opacity:.9;position:relative}
+.tile .ck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+.tile[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
+.tile[aria-pressed=true] .ck{background:#fff}
+.tile[aria-pressed=true] .ck::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.addrow{display:flex;gap:8px}.addrow input{flex:1}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mine .chip{background:var(--okbg);color:var(--ok)}
+.miss{font-size:13px;color:var(--red);margin:6px 0 0;min-height:18px}
+.wzf{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
+/* how-it-works */
+.how{padding-block:40px}
+.how h2{font-size:24px;margin-bottom:14px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hcard{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.hcard h3{font-size:16px;margin-bottom:6px}
+.hcard p{margin:0;font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding-block:20px 32px;font-size:13px;color:var(--mute)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}.art{order:-1;max-width:420px}
+ .nl.hide-s{display:none}
+ .card{grid-template-columns:40px minmax(0,1fr);padding:16px}.mono{width:40px;height:40px;font-size:13px}
+ .acts{grid-column:1/-1}.acts .view{flex:1}.sn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .facts{grid-template-columns:minmax(0,1fr)}.wz .row{grid-template-columns:minmax(0,1fr)}
+ .ddp{max-width:calc(100vw - 40px)}.dd:nth-child(2n) .ddp{left:auto;right:0}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+
+/* ---- polish layer ---- */
+.hero{background:radial-gradient(1200px 500px at 85% 10%,rgba(255,179,138,.35),transparent 60%),linear-gradient(160deg,#1d4f67 0%,#2c6e8e 55%,#3b87a6 100%);color:#fff;padding-bottom:70px}
+.hero h1{color:#fff;font-size:clamp(34px,5vw,54px)}
+.hero .lead{color:#e3f0f6;font-size:18px;max-width:46ch;margin:14px 0 24px}
+.kicker{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin:0 0 14px;color:#fff}
+.heroBtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cta.big{background:#ff8a62;color:#2a1209;min-height:52px;padding:12px 22px;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.cta.big:hover{background:#ff9d7b}
+.ghostL{color:#fff;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:12px 20px;min-height:52px;display:inline-flex;align-items:center}
+.ghostL:hover{background:rgba(255,255,255,.1)}
+.hero .stats{color:#cfe3ec}.hero .stats b{color:#fff;font-size:22px}
+.art svg{filter:drop-shadow(0 18px 30px rgba(0,0,0,.25))}
+.search{padding-block:0 10px;background:linear-gradient(var(--bg),var(--bg))}
+.panelBox{position:relative;margin-top:-56px;background:var(--panel);border-radius:22px;padding:26px clamp(16px,3vw,30px) 18px;box-shadow:0 20px 50px rgba(20,40,55,.14),0 2px 6px rgba(20,40,55,.06)}
+.search h2{font-size:24px;text-align:left;margin-bottom:14px;color:var(--ink)}
+.bh{font-size:18px;margin:28px 0 12px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcard{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px}
+.tcard b{display:block;font:700 15px "Inter Tight",sans-serif}.tcard small{display:block;font-size:12.5px;color:var(--mute)}
+.tcard em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px;color:var(--mute);background:var(--bg);border-radius:999px;padding:2px 9px}
+.tcard:hover{border-color:var(--c);transform:translateY(-1px)}
+.tcard[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c);background:color-mix(in srgb,var(--c) 7%,var(--panel))}
+.results{background:var(--bg);border-top:0;padding-top:26px}
+.mono{background:color-mix(in srgb,var(--c) 14%,var(--panel));border-radius:12px}
+.mono svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card{border-radius:18px;border-color:transparent;box-shadow:0 1px 2px rgba(20,40,55,.05),0 4px 14px rgba(20,40,55,.05)}
+.card:hover{border-color:transparent;transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,40,55,.06),0 12px 28px rgba(20,40,55,.10)}
+.view{border-radius:10px}
+.save{border-radius:10px}
+.save:hover svg{stroke:var(--acc)}
+.ddb,.sortw select{border-radius:10px}
+.how{background:var(--panel)}
+.hcard{border:0;background:var(--bg);border-radius:18px;padding:20px}
+.hcard h3{display:flex;align-items:center;gap:8px}
+@media(prefers-reduced-motion:no-preference){.card,.tcard{transition:transform .18s,box-shadow .18s,border-color .18s}}
+@media(max-width:900px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.hero{padding-bottom:60px}.types{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tcard{padding:10px;gap:8px}.tcard small{display:none}.tcard .mono{width:34px;height:34px}.tcard .mono svg{width:18px;height:18px}.chipsrow:empty{display:none}.panelBox{margin-top:-40px;border-radius:18px}}
+
+/* ---- light scheme ---- */
+:root{--bg:light-dark(#f7f9fb,#121518);--line:light-dark(#e6eaee,#2d343b)}
+.hero{background:radial-gradient(900px 420px at 88% 0%,rgba(255,200,160,.45),transparent 60%),radial-gradient(800px 400px at 0% 100%,rgba(170,215,235,.55),transparent 60%),light-dark(#fbfcfd,#15191d);color:var(--ink)}
+.hero h1{color:light-dark(#1d4f67,#e9f3f8)}
+.hero .lead{color:var(--mute)}
+.kicker{background:var(--prisoft);border-color:transparent;color:var(--pri2)}
+.cta.big{background:#ff8a62;color:#2a1209;box-shadow:0 8px 20px rgba(255,138,98,.35)}
+.ghostL{color:var(--pri2);border-color:color-mix(in srgb,var(--pri) 45%,transparent);background:var(--panel)}
+.ghostL:hover{background:var(--prisoft)}
+.hero .stats{color:var(--mute)}.hero .stats b{color:var(--ink)}
+.art svg{filter:drop-shadow(0 14px 26px rgba(30,80,110,.18))}
+.panelBox{box-shadow:0 14px 40px rgba(30,70,95,.10),0 1px 3px rgba(30,70,95,.06);border:1px solid var(--line)}
+.results{background:var(--bg)}
+.card{box-shadow:0 1px 2px rgba(30,70,95,.04),0 3px 10px rgba(30,70,95,.04);border:1px solid var(--line)}
+.card:hover{border-color:var(--line)}
+.how{background:var(--panel)}
+.hcard{background:var(--bg)}
+nav{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px)}
+
+/* ---- docs-light scheme ---- */
+:root{color-scheme:light;--bg:#f8fafd;--panel:#ffffff;--ink:#202124;--mute:#5f6368;--line:#dadce0;--pri:#1a73e8;--pri2:#1967d2;--prisoft:#e8f0fe;
+--acc:#d93025;--blue:#e8f0fe;--blueink:#1967d2;--amber:#fef7e0;--amberink:#b06000;--ok:#188038;--okbg:#e6f4ea;--red:#c5221f;--redbg:#fce8e6}
+body{font-family:Roboto,"Google Sans Text",Arial,sans-serif;background:#fff}
+h1,h2,h3,.logo,.tile b,.tcard b,.mono,.hero .stats b{font-family:"Google Sans Text",Roboto,Arial,sans-serif !important;letter-spacing:0}
+nav{background:#fff;backdrop-filter:none;border-bottom:1px solid var(--line)}
+.logo svg rect{fill:#1a73e8}.logo svg path{stroke:#fff}
+.nl:hover,.nl[aria-current=true]{background:#e8f0fe;color:#1967d2}
+.cta,.view{background:#1a73e8;color:#fff;box-shadow:none}
+.cta:hover,.view:hover{background:#1765cc;box-shadow:0 1px 3px rgba(60,64,67,.3)}
+.cta.big{background:#1a73e8;color:#fff;box-shadow:none;border-radius:999px}
+.cta.big:hover{background:#1765cc;box-shadow:0 1px 3px rgba(60,64,67,.3)}
+.badge{background:#d93025}
+.hero{background:#fff;border-bottom:1px solid var(--line);padding-bottom:72px}
+.hero h1{color:#202124;font-weight:500;font-size:clamp(32px,4.6vw,48px);line-height:1.12}
+.hero .lead{color:#5f6368}
+.kicker{background:#e8f0fe;color:#1967d2;border:0;font-weight:500}
+.ghostL{color:#1a73e8;border:1px solid var(--line);background:#fff;font-weight:500}
+.ghostL:hover{background:#f8fafd;border-color:#d2e3fc}
+.hero .stats b{color:#202124;font-weight:500}
+.art svg{filter:none;border:1px solid var(--line);border-radius:26px}
+.search{background:#f8fafd}
+.panelBox{border:1px solid var(--line);box-shadow:0 1px 2px rgba(60,64,67,.15),0 1px 3px 1px rgba(60,64,67,.08);border-radius:12px}
+.search h2{font-weight:500}
+.sbox{border-color:var(--line);box-shadow:none;background:#f1f3f4;border-color:transparent}
+.sbox:focus-within{background:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15)}
+.ddb{border-radius:8px;border-color:var(--line)}
+.ddb.on{background:#e8f0fe;border-color:#d2e3fc;color:#1967d2}.ddb.on .lab{color:#1967d2}
+.ddb.req{border-color:#f6aea9;background:#fff}
+.ddp{border-radius:8px;box-shadow:0 1px 2px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15);border:0}
+.opt:hover{background:#f1f3f4}
+.chip{background:#e8f0fe;color:#1967d2;font-weight:500}
+.clear{color:#1a73e8}
+.bh{font-weight:500}
+.tcard{border-radius:8px;border-color:var(--line);box-shadow:none}
+.tcard:hover{transform:none;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);border-color:var(--line)}
+.tcard b{font-weight:500}
+.results{background:#f8fafd}
+.card{border-radius:8px;border:1px solid var(--line);box-shadow:none}
+.card:hover{transform:none;border-color:var(--line);box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.card h3{font-weight:500}
+.mono{border-radius:8px}
+.view,.ghost,.save{border-radius:4px;font-weight:500}
+.view{border-radius:4px}
+.pill{border-radius:4px;font-weight:500}
+.p-type{border-color:var(--line);color:#3c4043}
+.how{background:#fff;border-top:1px solid var(--line)}
+.hcard{background:#fff;border:1px solid var(--line);border-radius:8px}
+.hcard h3{font-weight:500}
+dialog{border-radius:8px;box-shadow:0 4px 8px 3px rgba(60,64,67,.15),0 1px 3px rgba(60,64,67,.3)}
+dialog::backdrop{background:rgba(32,33,36,.6)}
+.fact{background:#f8fafd;border-radius:8px}
+.tile{border-radius:8px}
+.l3 .on{background:#f9ab00}
+
+/* ---- official layer ---- */
+.util{background:#f1f3f4;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.util .in{display:flex;justify-content:space-between;gap:12px;min-height:34px;align-items:center;flex-wrap:wrap}
+.util b{color:var(--ink);font-weight:500}
+nav .in{min-height:72px}
+.logo{gap:12px}
+.logo svg{width:40px;height:40px}
+.wm{display:flex;flex-direction:column;line-height:1.1}
+.wm1{font-size:21px;font-weight:700;color:#202124}
+.wm2{font-size:12.5px;font-weight:500;color:var(--mute);letter-spacing:.01em}
+.nl{border-radius:4px;font-weight:500}
+.nl[aria-current=true]{background:transparent;color:#1967d2;box-shadow:inset 0 -3px 0 #1a73e8;border-radius:0}
+nav .cta{border-radius:4px}
+.hero{padding-bottom:56px;background:linear-gradient(#fff,#fff)}
+.hero .in{display:block;padding-block:22px 0}
+.crumb{font-size:13px;color:var(--mute);margin:0 0 22px}
+.crumb a{color:#1a73e8;text-decoration:none}.crumb a:hover{text-decoration:underline}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
+.hero h1{font-size:clamp(30px,4vw,42px);font-weight:500;color:#202124;line-height:1.15}
+.hero .lead{font-size:17px;max-width:62ch;color:#3c4043;margin:14px 0 24px}
+.cta.big{border-radius:4px;min-height:48px;padding:10px 22px}
+.ghostL{border-radius:4px;min-height:48px}
+.glance{border:1px solid var(--line);border-top:4px solid #1a73e8;border-radius:4px;padding:18px 20px;background:#fff}
+.glance h2{font-size:15px;font-weight:500;text-transform:none;margin:0 0 10px;color:#202124}
+.glance dl{margin:0;display:grid;gap:0}
+.glance dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #f1f3f4}
+.glance dt{font-size:14px;color:var(--mute)}
+.glance dd{margin:0;font-size:22px;font-weight:500;color:#202124}
+.glance dd.sm{font-size:13px;text-align:right;color:#3c4043}
+.gnote{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.panelBox{border-radius:4px;margin-top:-28px}
+.sbox{border-radius:4px}
+.ddb,.ddp,.tcard,.card,.hcard,.fact,dialog,.mono,.view,.ghost,.save,.pill,.chip,.sortw select{border-radius:4px}
+.chip{border-radius:4px}
+.search h2,.bh,.how h2,.about h2{font-size:22px;font-weight:500;color:#202124;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.search h2{border:0;padding:0}
+.about{background:#fff;border-top:1px solid var(--line);padding-block:40px}
+.aboutGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.aboutGrid p{margin:0;color:#3c4043;font-size:15px}
+footer{background:#f8f9fa;border-top:1px solid var(--line);padding-block:36px 24px;font-size:14px;color:var(--mute)}
+.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+.fcols b{display:block;color:#202124;font-weight:500;margin-bottom:8px}
+.fcols .fl{font-size:18px}
+.fcols p{margin:0}
+.fcols ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fcols a{color:#1a73e8;text-decoration:none}.fcols a:hover{text-decoration:underline}
+.legal{border-top:1px solid var(--line);margin:28px 0 0;padding-top:16px;font-size:12.5px}
+@media(max-width:900px){.heroGrid{grid-template-columns:minmax(0,1fr);gap:24px}.fcols{grid-template-columns:minmax(0,1fr)}.aboutGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.utR{display:none}.wm2{display:none}.panelBox{margin-top:-20px}}
+.logo .wm .wm1{color:#202124}.logo .wm .wm2{color:var(--mute)}
+.hero .glance .gnote{font-size:12.5px;margin:12px 0 0;max-width:none;color:var(--mute)}
+
+/* ---- fonts: Times New Roman headings, Arial text ---- */
+body,button,input,select,.sbox input,.wz select,.wz input[type=text],.sortw select,.opt,.pill,.chip{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif !important}
+h1,h2,h3,.wm1,.glance dd,.fcols .fl,.card h3,.dh h2,.tcard b,.tile b{font-family:"Times New Roman",Times,Georgia,serif !important}
+.hero h1{font-weight:700;font-size:clamp(32px,4.4vw,46px);line-height:1.1}
+.search h2,.bh,.how h2,.about h2{font-weight:700;font-size:24px}
+.card h3{font-size:20px;font-weight:700}
+.dh h2{font-size:24px;font-weight:700}
+.tcard b{font-size:17px;font-weight:700}
+.wm1{font-size:23px !important;font-weight:700}
+.glance h2,.hcard h3{font-weight:700;font-size:17px}
+.glance dd{font-weight:700}
+.mono{font-family:Arial,sans-serif !important}
+.card h3 button{font-family:"Times New Roman",Times,Georgia,serif !important}
+.glance dd.sm{font-family:Arial,sans-serif !important;font-weight:400}
+
+/* ---- login preview ---- */
+.signin{text-decoration:none}
+#loginView{background:#f8fafd;padding-block:22px 56px;min-height:70vh}
+.preview{background:#fef7e0;border:1px solid #f9d77e;color:#5f4300;border-radius:4px;padding:10px 14px;font-size:14px;margin:0 0 22px}
+.lgrid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:40px;align-items:start}
+.lcard{background:#fff;border:1px solid var(--line);border-top:4px solid #1a73e8;border-radius:4px}
+.ltabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.ltabs button{background:none;border:0;padding:14px;min-height:50px;font-weight:700;color:var(--mute);font-size:15px}
+.ltabs button[aria-selected=true]{color:#1967d2;box-shadow:inset 0 -3px 0 #1a73e8}
+.lform{padding:24px 26px 26px;display:grid;gap:6px}
+.lform[hidden]{display:none}
+.lform h1{font-size:28px;font-weight:700;line-height:1.15}
+.lsub{margin:2px 0 12px;color:var(--mute);font-size:15px}
+.lf{font-weight:700;font-size:14px;margin-top:8px}
+.lform input[type=email],.lform input[type=text],.lform input[type=password],.lform select{width:100%;font:16px Arial,sans-serif;border:1px solid #c4c7c5;border-radius:4px;padding:10px 12px;min-height:46px;background:#fff;color:var(--ink)}
+.lform input:focus,.lform select:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 2px #d2e3fc}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lsm{font-size:13px;color:var(--mute);margin:0}
+a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
+.pw{position:relative}.pw input{padding-right:70px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#1a73e8;font-weight:700;font-size:13px;min-height:36px;padding:0 8px}
+.lchk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0 6px;line-height:1.4}
+.lchk input{width:18px;height:18px;margin:1px 0 0;accent-color:#1a73e8;flex:none}
+.lbtn{width:100%;justify-content:center;min-height:48px;border-radius:4px;font-size:16px;margin-top:6px}
+.lmsg{font-size:14px;color:#1967d2;margin:4px 0 0;min-height:0}
+.lmsg:empty{display:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:10px 0 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.lfoot{text-align:center;font-size:14px;margin:12px 0 0;color:var(--mute)}
+.lfoot a{color:#1a73e8;font-weight:700;text-decoration:none}
+.l2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lside{padding-top:8px}
+.lside h2{font-size:24px;font-weight:700;margin-bottom:14px}
+.lside ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.lside li{position:relative;padding-left:34px;color:#3c4043;font-size:15px}
+.lside li::before{content:"";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#e8f0fe}
+.lside li::after{content:"";position:absolute;left:8px;top:5px;width:5px;height:10px;border:solid #1a73e8;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.lside b{color:#202124}
+.lnote{margin:22px 0 0;padding:12px 14px;border-left:3px solid #1a73e8;background:#fff;font-size:14px;color:var(--mute)}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr);gap:28px}.lform{padding:20px}.l2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="util"><div class="in"><span>A free directory of opportunities for California students in grades 6–12</span><span class="utR">Listings last checked <b>December 3, 2026</b></span></div></div>
+<nav><div class="in">
+  <a class="logo" href="#top" aria-label="Opplist home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#1a73e8"/><circle cx="10.5" cy="30" r="2.6" fill="#fff"/><path d="M13 30c6 0 9-1.5 9-5s-6-3.5-6-7 4-4.5 9-4.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><path d="M28 21V7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M28 7.5l7 3-7 3z" fill="#fff"/></svg><span class="wm"><span class="wm1">Opplist</span><span class="wm2">Student Opportunity Directory</span></span></a>
+  <button class="nl hide-s" id="navSearch" aria-current="true">Directory</button>
+  <button class="nl" id="navSaved">Saved<span class="badge" id="savedN" hidden>0</span></button>
+  <button class="nl hide-s" id="navHow">How it works</button>
+  <button class="nl hide-s" id="navAbout">About</button>
+  <a class="nl signin" href="#login" id="navLogin">Sign in</a>
+  <button class="cta" id="navMatch">Get matched</button>
+</div></nav>
+
+<main id="main">
+<header class="hero" id="top"><div class="in">
+  <p class="crumb"><a href="#top">Home</a> <span aria-hidden="true">›</span> Opportunity Directory</p>
+  <div class="heroGrid">
+    <div>
+      <h1>California Student Opportunity Directory</h1>
+      <p class="lead">Search internships, research programs, summer programs, competitions and volunteer roles for middle and high school students across California, from the Bay Area to Los Angeles, San Diego, Sacramento and the Central Coast. Each listing includes its deadline, cost, eligibility and an admission difficulty rating.</p>
+      <div class="heroBtns"><button class="cta big" id="heroMatch">Find programs for me</button><a class="ghostL" href="#search">Search the directory</a></div>
+    </div>
+    <aside class="glance" aria-label="Directory at a glance">
+      <h2>At a glance</h2>
+      <dl>
+        <div><dt>Opportunities listed</dt><dd id="stN">0</dd></div>
+        <div><dt>Free or paid</dt><dd id="stFree">0</dd></div>
+        <div><dt>Deadlines in the next 60 days</dt><dd id="stSoon">0</dd></div>
+        <div><dt>Regions covered</dt><dd class="sm" id="stReg">0 regions + statewide</dd></div>
+      </dl>
+      <p class="gnote">Information is checked against each program's official website. Dates and costs change every year, so always confirm before you apply.</p>
+    </aside>
+  </div>
+</div></header>
+
+<section class="search" id="search"><div class="in"><div class="panelBox">
+  <h2>Search for opportunities</h2>
+  <label class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search by name or interest: robotics, biology, writing, paid…" aria-label="Search opportunities"></label>
+  <p class="hintq" id="qhint"></p>
+  <div class="filters" id="filters"></div>
+  <div class="chipsrow" id="chips"></div>
+  <div class="toolbar">
+    <div class="rc" id="rc" aria-live="polite"></div>
+    <label class="sortw">Sort by <select id="sort"><option value="deadline">Deadline (soonest)</option><option value="easy">Easiest to get into</option><option value="hard">Most selective</option><option value="name">Name (A–Z)</option></select></label>
+  </div>
+</div>
+  <h2 class="bh" id="typesH">Browse by type</h2>
+  <div class="types" id="types"></div>
+</div></section>
+
+<section class="results"><div class="in"><div class="list" id="list"></div></div></section>
+
+<section class="how" id="how"><div class="in">
+  <h2>How it works</h2>
+  <div class="hgrid">
+    <div class="hcard"><h3>Deadlines</h3><p>A blue date means the 2027 deadline is posted. A dashed "Usually" date comes from past years because the new one isn't out yet. "Rolling" means you can apply any time. Always confirm on the official site.</p></div>
+    <div class="hcard"><h3>Difficulty (1–5)</h3><p>From Open (anyone eligible can join) to Very selective (roughly under 10%). Each rating says where it came from: the program itself, blogs and guides, or our own estimate from seat counts and rules.</p></div>
+    <div class="hcard"><h3>Who can apply</h3><p>Set your grade and where you live or go to school. Programs limited to other counties (like SFUSD-only internships) are hidden for you, and the count tells you how many.</p></div>
+  </div>
+</div></section>
+
+</main>
+
+<main id="loginView" hidden>
+  <div class="in">
+    <p class="crumb"><a href="#top" data-home>Home</a> <span aria-hidden="true">›</span> Sign in</p>
+    <div class="preview" role="note"><b>Preview only.</b> Opplist accounts aren't available yet. This page shows what signing in will look like. Nothing you type here is saved or sent anywhere.</div>
+    <div class="lgrid">
+      <section class="lcard" aria-labelledby="lTitle">
+        <div class="ltabs" role="tablist">
+          <button role="tab" id="tabIn" aria-selected="true" aria-controls="fIn">Sign in</button>
+          <button role="tab" id="tabUp" aria-selected="false" aria-controls="fUp">Create account</button>
+        </div>
+        <form id="fIn" class="lform" novalidate aria-labelledby="lTitle">
+          <h1 id="lTitle">Sign in to Opplist</h1>
+          <p class="lsub">Pick up where you left off: your saved programs, profile and deadline list.</p>
+          <label class="lf" for="inEmail">Email address</label>
+          <input id="inEmail" type="email" autocomplete="off" placeholder="you@example.com">
+          <div class="lrow"><label class="lf" for="inPw">Password</label><a href="#login" class="lsm" data-fake="reset">Forgot password?</a></div>
+          <div class="pw"><input id="inPw" type="password" autocomplete="off"><button type="button" class="eye" data-eye="inPw" aria-label="Show password">Show</button></div>
+          <label class="lchk"><input type="checkbox"> Keep me signed in on this device</label>
+          <button class="cta lbtn" type="submit">Sign in</button>
+          <p class="lmsg" role="status"></p>
+          <div class="or"><span>or</span></div>
+          <button type="button" class="ghost lbtn" data-home>Continue as a guest</button>
+          <p class="lfoot">New to Opplist? <a href="#login" data-tab="up">Create a free account</a></p>
+        </form>
+        <form id="fUp" class="lform" novalidate hidden>
+          <h1>Create your free account</h1>
+          <p class="lsub">Save programs, get matched to your grade and area, and keep your deadlines in one list.</p>
+          <div class="l2"><div><label class="lf" for="upFirst">First name</label><input id="upFirst" type="text" autocomplete="off"></div>
+          <div><label class="lf" for="upGrade">Grade</label><select id="upGrade"><option value="">Choose…</option></select></div></div>
+          <label class="lf" for="upArea">Where you live or go to school</label>
+          <select id="upArea"><option value="">Choose…</option></select>
+          <label class="lf" for="upEmail">Email address</label>
+          <input id="upEmail" type="email" autocomplete="off" placeholder="you@example.com">
+          <label class="lf" for="upPw">Create a password</label>
+          <div class="pw"><input id="upPw" type="password" autocomplete="off" aria-describedby="pwHint"><button type="button" class="eye" data-eye="upPw" aria-label="Show password">Show</button></div>
+          <p class="lsm" id="pwHint">At least 8 characters, with a number.</p>
+          <label class="lchk"><input type="checkbox"> I'm 13 or older, or I have a parent's or guardian's permission</label>
+          <button class="cta lbtn" type="submit">Create account</button>
+          <p class="lmsg" role="status"></p>
+          <p class="lfoot">Already have an account? <a href="#login" data-tab="in">Sign in</a></p>
+        </form>
+      </section>
+      <aside class="lside">
+        <h2>Why create an account?</h2>
+        <ul>
+          <li><b>Save programs everywhere.</b> Your saved list follows you from your laptop to your phone.</li>
+          <li><b>Deadline reminders.</b> Get a heads-up two weeks before a saved program closes.</li>
+          <li><b>Matches that stay set.</b> Your grade, area and interests are remembered, so results fit you right away.</li>
+          <li><b>Always free.</b> Opplist will never charge students.</li>
+        </ul>
+        <p class="lnote">Opplist only asks for what it needs: a first name, grade, area and email. It never asks for your school ID, address or phone number.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<section class="about" id="about"><div class="in">
+  <h2>About this directory</h2>
+  <div class="aboutGrid">
+    <p>Opplist is an independent, student-built directory that collects opportunities for California students in one place. It started in the Bay Area, which still has the most listings, and now includes statewide programs and programs in Southern and Central California. Listings link to each program's official website. Opplist is not affiliated with, endorsed by, or acting for any program it lists.</p>
+    <p>Difficulty ratings are marked with their source: the program itself, published guides and blogs, or our own estimate based on seat counts and eligibility. Ratings that do not come from the program should be treated as approximate.</p>
+  </div>
+</div></section>
+<footer><div class="in">
+  <div class="fcols">
+    <div><b class="fl">Opplist</b><p>Student Opportunity Directory<br>Serving students across California: the Bay Area, Sacramento & Central Valley, Central Coast, Los Angeles & Orange County, Inland Empire and San Diego.</p></div>
+    <div><b>Directory</b><ul><li><a href="#search">Search opportunities</a></li><li><a href="#types">Browse by type</a></li><li><a href="#how">How it works</a></li></ul></div>
+    <div><b>Using this site</b><ul><li>Saved programs stay in this browser only</li><li>Listings last checked December 3, 2026</li><li>Confirm all details on official sites</li></ul></div>
+  </div>
+  <p class="legal">© 2026 Opplist. Independent student project. Program names belong to their respective organizations. Information is provided as-is for general guidance and may change without notice.</p>
+</div></footer>
+
+<dialog id="det" aria-labelledby="detT"></dialog>
+
+<dialog id="match" aria-labelledby="matchT">
+  <div class="dh"><div><h2 id="matchT">Get matched</h2><p class="org" style="margin-top:4px">Three quick questions. You can change everything later with the filters.</p></div><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="wz">
+    <div class="row">
+      <div><label class="f" for="mGrade">1. Your grade</label><select id="mGrade"><option value="">Choose…</option></select></div>
+      <div><label class="f" for="mArea">2. Where you live or go to school</label><select id="mArea"><option value="">Choose…</option></select></div>
+    </div>
+    <label class="f">3. What are you into? <span class="org" style="display:inline">Tap all that fit.</span></label>
+    <div class="tiles" id="tiles"></div>
+    <label class="f" for="mAdd">Something else?</label>
+    <div class="addrow"><input id="mAdd" type="text" placeholder="e.g. marine biology, podcasts, debate" autocomplete="off"><button class="ghost" id="mAddB" type="button">Add</button></div>
+    <p class="miss" id="mMiss"></p>
+    <div class="mine" id="mine"></div>
+  </div>
+  <div class="wzf"><button class="ghost" data-close type="button">Cancel</button><button class="cta" id="mGo" type="button">Show my matches</button></div>
+</dialog>
+
+<script>
+{
+const AREAS={sf:'San Francisco',eastbay:'East Bay',southbay:'South Bay & Peninsula',northbay:'North Bay',sacramento:'Sacramento & Central Valley',centralcoast:'Central Coast',la:'Los Angeles & Orange County',inland:'Inland Empire',sandiego:'San Diego',online:'Online',various:'Multiple campuses'};
+const NORCAL=['sf','eastbay','southbay','northbay','sacramento','centralcoast'];
+const INTS={math:'Math',cs:'Coding & tech',science:'Science',medicine:'Health & medicine',space:'Space',engineering:'Engineering',writing:'Writing',arts:'Arts',civics:'Government & leadership',environment:'Environment',service:'Community service'};
+const TYPES={competition:'Competition',summer:'Summer program',internship:'Internship / paid job',volunteer:'Volunteer',class:'Class or club',leadership:'Leadership'};
+const COST={free:'Free',paid:'Paid — you earn money',fee:'You pay',check:'Cost: check site'};
+const SYN={
+math:['math','maths','olympiad','proof','proofs','number theory','algebra','geometry','combinatorics','amc','mathcounts','calculus','statistics','puzzle','puzzles'],
+cs:['code','coding','programming','program','computer','computers','cs','software','python','java','javascript','web','app','apps','ai','machine learning','game','games','game design','tech','technology','hackathon','data'],
+science:['science','biology','bio','chemistry','chem','physics','research','lab','labs','experiment','neuroscience','genetics','biotech','museum'],
+medicine:['medicine','medical','doctor','doctors','health','pre-med','premed','hospital','nursing','biomedical','neuroscience','public health'],
+space:['space','rocket','rockets','astronomy','astrophysics','nasa','planet','planets','stars','satellite','aerospace','telescope'],
+engineering:['engineering','engineer','robot','robots','robotics','frc','build','building','cad','electronics','mechanical','design challenge','maker','solar'],
+writing:['writing','write','writer','poetry','poem','poems','journalism','english','stories','story','storytelling','publishing','books','reading','podcast'],
+arts:['art','arts','drawing','painting','design','film','animation','photography','photo','illustration','fashion','music','theater','creative','graphic design'],
+civics:['government','politics','policy','law','leadership','leader','debate','civics','city','advocacy','activism','public service'],
+environment:['environment','climate','nature','ocean','marine','ecology','sustainability','parks','outdoors','conservation','gardening','animals'],
+service:['volunteer','volunteering','service','community','helping','help','teaching','tutoring','kids','seniors','mentoring']};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const D=[
+{n:'Stanford Science Olympiad Invitational',h:[1, "official", "Open to school teams. Spots are limited, so sign up early.", ""],o:'Stanford Science Olympiad',t:'competition',i:['science','engineering'],g:[9,12],c:'fee',held:'southbay',elig:['any'],d:{month:12},dn:'Usually teams sign up by early Dec; tournament in Feb',desc:'Division C tournament with 23 STEM events on Stanford\'s campus.',e:'Register as a school team. Last year\'s fee was $85.',u:'https://scioly.stanford.edu/invitational'},
+{n:'Synopsys Science & Technology Championship',h:[1, "official", "Open to eligible students who meet the deadlines and project rules.", ""],o:'Santa Clara Valley Science & Engineering Fair Assn.',t:'competition',i:['science','engineering','cs','math'],g:[6,12],c:'fee',held:'southbay',elig:['southbay'],d:{date:'2027-01-08'},dn:'Final deadline Jan 8, 2027, 11:59pm (new participants)',desc:'The big Silicon Valley science fair. Abstracts due Feb 20, 2027.',e:'Mainly Santa Clara County schools; check the eligibility diagram. Projects needing pre-approval had an earlier deadline.',u:'https://science-fair.org/students-parents/important-dates/'},
+{n:'Mission Bit coding classes',h:[2, "guess", "Free classes with a short application. Most eligible SF students should get a spot.", ""],o:'Mission Bit',t:'class',i:['cs'],g:[9,12],c:'free',held:'sf',elig:['sf'],d:{month:1},dn:'Usually mid-Jan for spring; classes start around Feb 8, 2027',desc:'Free after-school classes in Python, web design, game design and AI, remote and in person.',e:'Ages 14–18 who live in SF or attend an SF high school.',u:'https://www.missionbit.org'},
+{n:'Workreation / Y.E.P! youth jobs',h:[2, "guess", "A city job application with many summer positions.", ""],o:'SF Recreation & Park',t:'internship',i:['service','environment'],g:[9,12],c:'paid',held:'sf',elig:['any'],d:{month:1},dn:'Usually late Jan to early Feb (Feb 2 in 2026)',desc:'Paid summer jobs at day camps, pools, rec centers and parks.',e:'High school students ages 14–17. Graduating seniors apply for Camp Assistant roles instead.',u:'https://www.sfrecpark.org/1182/Youth-Employment-Programs'},
+{n:'The Tech Interactive summer teen volunteers',h:[2, "guess", "A volunteer application. Spots are limited but not highly competitive.", ""],o:'The Tech Interactive, San Jose',t:'volunteer',i:['engineering','science','cs'],g:[9,12],c:'free',held:'southbay',elig:['any'],d:{month:1,opens:true},dn:'Details usually posted after the New Year',desc:'Help visitors in labs and design challenges at the science museum.',e:'Check the page for age limits and dates.',u:'https://www.thetech.org/volunteers'},
+{n:'UCSF CURE summer research internship',h:[5, "secondary", "Hundreds apply each cycle for an estimated 10–11 internships.", "https://www.lumiere-education.com/post/ucsf-cure-acceptance-rate-2026"],a:{t:'Not published. Hundreds apply each cycle; one outside estimate is 10–11 interns.',k:'estimate'},o:'UCSF',t:'summer',i:['medicine','science'],g:[9,12],c:'check',held:'sf',elig:['any'],d:{date:'2027-02-07'},dn:'Due Feb 7, 2027, 11:59pm (recommendation too)',desc:'Research in UCSF labs, June 14 to Aug 6, 2027.',e:'Check the site for grade and eligibility rules.',u:'https://cseo.ucsf.edu/summer-opportunities'},
+{n:'UCSF High School Intern Program (HIP)',h:[4, "official", "About 50 applicants are interviewed for 25 spots, and more apply than get interviewed.", "https://sep.ucsf.edu/hs_programs/high-school-intern-program"],a:{t:'Not published. UCSF says it usually interviews about 50 students for 25 spots.',k:'official'},p:{l:'2025 sample application (PDF)',u:'https://sep.ucsf.edu/wp-content/uploads/2025/01/2025-HIP-Sample-Application.pdf'},o:'UCSF Science & Health Education Partnership',t:'summer',i:['medicine','science'],g:[11,11],c:'paid',held:'sf',elig:['sf'],d:{date:'2027-02-15'},dn:'Due Feb 15, 2027 (application opens Jan 15)',desc:'8-week paid biomedical research internship with a UCSF mentor. Grades don\'t decide admission.',e:'Current juniors at SFUSD or SF charter schools only.',u:'https://sep.ucsf.edu/programs/high-school-students/intern-program/'},
+{n:'Careers in Science (CiS) internship',h:[4, "secondary", "Only 44 interns in 2021–22, drawn from across SFUSD.", "https://www.lumiere-education.com/post/california-academy-of-sciences-careers-in-science-cis-internship-a-complete-guide"],a:{t:'Not published. There were 44 interns in 2021–22.',k:'estimate'},o:'California Academy of Sciences',t:'internship',i:['science','environment'],g:[9,12],c:'paid',held:'sf',elig:['sf'],d:{month:2,opens:true},dn:'Applications usually open around Feb 1',desc:'Paid, multi-year, after-school and weekend internship: teach visitors and do field research.',e:'SF residents attending SFUSD schools (private school students case by case). No experience needed.',u:'https://www.calacademy.org/careers-in-science-cis-intern-program'},
+{n:'Stanford Institutes of Medicine Summer Research (SIMR)',h:[5, "secondary", "About 50 students chosen; estimated under 3% acceptance.", "https://riseglobaleducation.com/blogs/simr-acceptance-rate-guide-high-school-students"],a:{t:'Not published. About 50 students are chosen; outside estimates put it under 3%.',k:'estimate'},o:'Stanford School of Medicine',t:'summer',i:['medicine','science','engineering'],g:[11,12],c:'paid',held:'southbay',elig:['any'],d:{month:2},dn:'Usually late Feb; the 2027 application opens Dec 18, 2026',desc:'8-week lab research with Stanford faculty, June 7 to July 29, 2027. Stipend.',e:'Juniors and seniors, 16+ by June. $50 application fee (waivers available). Strong preference for Bay Area students.',u:'https://med.stanford.edu/simr'},
+{n:'Bay Area Mathematical Olympiad (BAMO)',h:[1, "official", "Open contest. Hundreds take it each year through schools and math circles.", "https://www.bamo.org/faq/"],a:{t:'Open contest. Nearly 500 take BAMO-8 and about 200 take BAMO-12 each year.',k:'official'},o:'BAMO / SLMath',t:'competition',i:['math'],g:[6,12],c:'check',held:'various',elig:['any'],d:{month:2},dn:'Usually contest in late Feb; registration opens in Dec',desc:'4-hour, 5-problem proof contest. BAMO-8 (grade 8 and below) and BAMO-12.',e:'Register through your school or math circle, not as an individual.',u:'https://www.bamo.org'},
+{n:'Stanford Math Tournament (SMT)',h:[1, "official", "Open to U.S. high school teams that apply in time.", ""],p:{l:'Past tests and solutions',u:'https://sumo.stanford.edu/smt/'},o:'Stanford students (SUMO)',t:'competition',i:['math'],g:[9,12],c:'fee',held:'southbay',elig:['any'],d:{month:2},dn:'Usually mid-Feb for team applications (Feb 18 in 2026); contest in April',desc:'One of the largest student-run math tournaments. A cheaper online version runs right after.',e:'Teams of 5–6 high schoolers. About $20 per student, with financial aid.',u:'https://www.stanfordmathtournament.com'},
+{n:'NASA OSTEM internships',h:[5, "secondary", "Over 10,000 high schoolers apply each year; an estimated 5–10% are accepted.", "https://zerogtalent.com/blog/nasa-internship-high-school-acceptance-rate-2026"],o:'NASA (incl. Ames Research Center)',t:'internship',i:['space','engineering','cs','science'],g:[11,12],c:'check',held:'southbay',elig:['any'],d:{date:'2027-03-01'},dn:'Summer 2027 due Mar 1, 2027, 11:59pm ET',desc:'Short-term work on real NASA projects. Pick NASA Ames to stay local.',e:'High school students usually need to be 16+ and U.S. citizens. Check the site.',u:'https://www.nasa.gov/learning-resources/internship-programs/'},
+{n:'Stanford Medical Youth Science Program (SMYSP)',h:[5, "secondary", "Only 24 students from all of Northern California.", "https://admissionsight.com/stanford-medical-youth-science-program-smysp/"],a:{t:'Not published. Only 24 students are admitted each summer.',k:'estimate'},o:'Stanford Medicine',t:'summer',i:['medicine','science'],g:[11,11],c:'free',held:'southbay',elig:NORCAL,d:{month:3},dn:'Usually late March (Mar 23 in 2026)',desc:'Free 5-week science and medicine program on Stanford\'s campus. 24 students a year.',e:'Juniors in Northern California who are first-generation and low-income.',u:'https://med.stanford.edu/odme/high-school-students/smysp.html'},
+{n:'Techie Teens',h:[2, "guess", "A city volunteer application. Mostly about commitment and reliability.", ""],o:'City of Cupertino',t:'volunteer',i:['cs','service'],g:[9,12],c:'free',held:'southbay',elig:['any'],d:{month:3},dn:'Usually closes late March',desc:'Summer volunteering helping seniors with phones, tablets and computers. You teach a workshop at the end.',e:'14+, 2 hours a week, June to August. Provide your own transport.',u:'https://www.cupertino.gov/Parks-Recreation/Activities/Teens/Teen-Volunteer-Opportunities/Techie-Teens'},
+{n:'Lawrence Hall of Science Teen Research Programs',h:[1, "guess", "Paid registration. Mostly first come, first served while spots last.", ""],o:'The Lawrence, UC Berkeley',t:'summer',i:['science','engineering','cs','environment'],g:[7,12],c:'fee',held:'eastbay',elig:['any'],d:{month:1,opens:true},dn:'Summer registration usually opens in winter',desc:'Week-long research programs on campus: biotech, AI, marine biology, robotics and more.',e:'Grades 7–9 and 10–12 tracks. Has a fee; financial aid has been offered.',u:'https://www.lawrencehallofscience.org/visitors/teen-research-programs/'},
+{n:'Berkeley mini Math Tournament (BmMT)',h:[1, "official", "Open contest; just register in time.", ""],p:{l:'Past tests archive',u:'https://berkeley.mt/resources/'},o:'Berkeley Math Tournament',t:'competition',i:['math'],g:[6,8],c:'fee',held:'eastbay',elig:['any'],d:{month:4},dn:'Usually registration Feb to early April (closed Apr 3 in 2026)',desc:'Fun team contest for middle schoolers, with puzzle and relay rounds.',e:'Middle school and advanced elementary students.',u:'https://berkeley.mt'},
+{n:'Berkeley Math Circle: Math Taught the Right Way',h:[3, "official", "Berkeley Math Circle calls admission selective and says applications close fast, but 150+ students attend.", "https://mathcircle.berkeley.edu/faq"],p:{l:'Past monthly contest problems',u:'https://mathcircle.berkeley.edu/circle-archives/contests/2024-2025'},o:'Berkeley Math Circle',t:'class',i:['math'],g:[6,12],c:'fee',held:'eastbay',elig:['any'],d:{month:4,opens:true},dn:'Fall applications usually open in April',desc:'Monday evening problem-solving sessions at UC Berkeley, taught by mathematicians.',e:'Selective. Has a per-semester fee.',u:'https://mathcircle.berkeley.edu/math-taught-right-way-program'},
+{n:'San Francisco Youth Commission',h:[4, "guess", "Only 17 seats for the whole city.", ""],o:'City & County of San Francisco',t:'leadership',i:['civics','service'],g:[6,12],c:'free',held:'sf',elig:['sf'],d:{month:4},dn:'Usually due late April (Apr 30 in 2026)',desc:'17 youth commissioners advise the Mayor and Board of Supervisors on youth policy and budget.',e:'SF residents ages 12–23. About 15 hours a month. Unpaid.',u:'https://www.sf.gov/youth-commission-20262027-application'},
+{n:'SF Public Library Youth Advisory Board',h:[3, "guess", "A small paid board with an application and interviews.", ""],o:'SF Public Library',t:'internship',i:['writing','civics','service'],g:[11,12],c:'paid',held:'sf',elig:['sf'],d:{month:9},dn:'Usually announced mid-Aug; runs late Oct to early May',desc:'Paid 10 hours a week during the school year, shaping teen programs at the library.',e:'SF 11th and 12th graders. Apply through JCYC and choose SF YouthWorks.',u:'https://sfpl.org'},
+{n:'Congressional App Challenge',h:[1, "official", "Anyone eligible in a participating district can submit.", ""],o:'U.S. House of Representatives',t:'competition',i:['cs'],g:[6,12],c:'free',held:'online',elig:['any'],d:{month:10},dn:'Usually late Oct (Oct 26 in 2026; CA-17 was Oct 30)',desc:'Build any app and submit it to your congressional district. AI tools are allowed if you disclose them.',e:'Middle and high school students in a participating district.',u:'https://www.congressionalappchallenge.us'},
+{n:'Berkeley Math Tournament (BMT)',h:[1, "official", "Open contest; just register in time.", ""],p:{l:'Past tests archive',u:'https://berkeley.mt/resources/'},o:'UC Berkeley students',t:'competition',i:['math'],g:[6,12],c:'fee',held:'eastbay',elig:['any'],d:{month:10},dn:'Usually registration closes around Nov 1; BMT 2026 Online is Dec 5, 2026',desc:'Team tournament at UC Berkeley with power, guts and focus rounds.',e:'Grade 12 or below, teams of up to 6. Fee waivers for financial hardship.',u:'https://berkeley.mt'},
+{n:'Exploratorium High School Explainer',h:[3, "secondary", "130+ paid spots a year across three groups. No science background needed.", "https://blogs.lwhs.org/centerblog/2014/04/29/high-school-explainers"],o:'Exploratorium',t:'internship',i:['science','arts'],g:[10,12],c:'paid',held:'sf',elig:['any'],d:{rolling:true},dn:'Hiring rounds posted on the Exploratorium jobs page',desc:'Paid job (about $19/hr) running demos and helping visitors at the museum. No science background needed.',e:'Ages 15–20. New Explainers must attend all training dates.',u:'https://www.exploratorium.edu/education/explainers/high-school/program'},
+{n:'Galaxy Explorers',h:[3, "guess", "An application-based volunteer program with limited spots.", ""],o:'Chabot Space & Science Center',t:'volunteer',i:['space','science'],g:[9,12],c:'free',held:'eastbay',elig:['any'],d:{rolling:true},dn:'Most join the summer before 10th grade; check for the next intake',desc:'Teens teach visitors with science demos and join space projects. About 4 hours a week.',e:'High school students. Oakland location.',u:'https://chabotspace.org'},
+{n:'SF YouthWorks',h:[2, "guess", "A large city program with many placements.", ""],o:'City of San Francisco / JCYC',t:'internship',i:['civics','service'],g:[11,12],c:'paid',held:'sf',elig:['sf'],d:{rolling:true},dn:'Application cycles vary; apply through JCYC',desc:'Paid internships in 30+ San Francisco city departments.',e:'SF high school 11th and 12th graders.',u:'https://www.sfgov.org/mayoredlee/sf-youthworks'},
+{n:'Project Pull',h:[3, "guess", "Needs a 2.75+ GPA and an application. A modest number of spots.", ""],o:'City of San Francisco',t:'internship',i:['engineering','civics'],g:[10,12],c:'paid',held:'sf',elig:['sf'],d:{rolling:true},dn:'Summer application usually posted in spring',desc:'8-week paid summer internship in city departments, 20 hours a week.',e:'Sophomores to seniors who live or go to school in SF, 2.75+ GPA.',u:'https://sf.gov'},
+{n:'Code Nation',h:[2, "guess", "Available if your school is a partner. Ask your teacher.", ""],o:'Code Nation',t:'class',i:['cs'],g:[9,12],c:'free',held:'various',elig:['any'],d:{rolling:true},dn:'Offered through partner schools; ask your school',desc:'Free multi-year coding and career program taught by tech volunteers.',e:'Only at partner high schools where most students qualify for free or reduced lunch.',u:'https://codenation.org'},
+{n:'Stanford University Mathematics Camp (SUMaC)',h:[5, "secondary", "About 100 students admitted from over a thousand applicants; estimated 5–8%.", "https://pioneeracademics.com/news/stanford-university-mathematics-camp-acceptance-rate-admission-guide/"],a:{t:'Not published. Recent cohort: 40 residential + 64 online. Outside estimates: 5–8%.',k:'estimate'},o:'Stanford Pre-Collegiate Studies',t:'summer',i:['math'],g:[10,11],c:'fee',held:'southbay',elig:['any'],d:{date:'2027-01-07'},dn:'Due Jan 7, 2027, 11:59pm PT',desc:'Intensive advanced math (proofs, abstract algebra, number theory) on campus or online.',e:'10th and 11th graders with proof experience. About $8,575 residential or $3,580 online (Nov 2026 figures), plus a $65 application fee. Financial aid available.',u:'https://sumac.spcs.stanford.edu'},
+{n:'Stanford Summer Session (high school)',h:[4, "secondary", "Not published. One outside guess is 15–30%, and the program reached a waitlist last year.", "https://www.lumiere-education.com/post/stanford-summer-session-acceptance-rate"],a:{t:'Not published. One outside guess is 15–30%, with no source given.',k:'estimate'},o:'Stanford University',t:'summer',i:['science','math','cs','writing','arts','civics'],g:[10,12],c:'fee',held:'southbay',elig:['any'],d:{month:1},dn:'Usually Jan 20 for regular decision',desc:'Take real Stanford courses for credit alongside college students for 8 weeks.',e:'Must be 16+. Commuter costs start around $8,226, plus a $105 application fee. No aid listed for high schoolers.',u:'https://summer.stanford.edu/students/high-school'},
+{n:'Stanford Pre-Collegiate Summer Institutes',h:[3, "official", "Stanford calls admission selective, based on grades, a work sample and your reasons for applying. No number is published.", "https://summerinstitutes.spcs.stanford.edu/questions-admissions-si"],a:{t:'Not published. Stanford describes admission as selective.',k:'official'},o:'Stanford Pre-Collegiate Studies',t:'summer',i:['math','cs','science','writing','civics','arts'],g:[8,11],c:'fee',held:'online',elig:['any'],d:{month:3},dn:'Usually mid-March (Mar 13 in 2026); application opens mid-Dec',desc:'Two-week online course on one subject, such as AI, data science, philosophy or neuroscience.',e:'Grades 8–11, ages 14–18 during the program. $3,200 in 2026 plus a $65 application fee. Financial aid available.',u:'https://summerinstitutes.spcs.stanford.edu'},
+{n:'Berkeley Pre-College Scholars',h:[2, "secondary", "Needs a 3.0 GPA. A guide says strong students who apply on time usually get in.", "https://www.eduavenues.com/blog/uc-berkeley-summer-guide"],o:'UC Berkeley Summer Sessions',t:'summer',i:['science','math','cs','writing','arts','civics','engineering'],g:[10,11],c:'fee',held:'eastbay',elig:['any'],d:{month:3},dn:'Usually early March for residential (Mar 9 in 2026); commuter track around June 1',desc:'Take UC Berkeley courses for college credit. Residential, commuter (Bay Area only) and virtual tracks, plus a non-credit CS Academy.',e:'Must have finished 10th or 11th grade by summer, 3.0 GPA, 16+ by late June.',u:'https://precollege.berkeley.edu'},
+{n:'CCA Pre-College',h:[2, "official", "Applications stay open from fall to June with rolling decisions.", "https://www.cca.edu/precollege"],o:'California College of the Arts',t:'summer',i:['arts','writing'],g:[10,12],c:'fee',held:'sf',elig:['any'],d:{rolling:true},dn:'Applications open in Sept; decisions start going out in March, so apply early',desc:'Four weeks in one art or design studio in SF. Earn 3 college credits and portfolio-ready work.',e:'Ages 15–18 finishing 10th, 11th or 12th grade. $8,075 in 2026, $55 application fee. Scholarships available.',u:'https://www.cca.edu/precollege'},
+{n:'Stanford Math Circle',h:[1, "official", "First come, first served each quarter.", ""],o:'Stanford Pre-Collegiate Studies',t:'class',i:['math'],g:[6,12],c:'fee',held:'online',elig:['any'],d:{rolling:true},dn:'Registers each quarter, first come first served',desc:'After-school problem-solving sessions led by mathematicians, with circles for middle and high school.',e:'About $500 per quarter (2026 middle school price). Join the mailing list for openings.',u:'https://spcs.stanford.edu/programs/stanford-math-circle'},
+{n:'Euler Circle',h:[3, "guess", "No acceptance data. Classes are for advanced students who are a good fit for the level.", ""],o:'Euler Circle, Palo Alto',t:'class',i:['math'],g:[9,12],c:'fee',held:'southbay',elig:['any'],d:{rolling:true},dn:'Ten-week terms; check the site for the next one',desc:'College-level math classes for advanced high schoolers, in person in Palo Alto with some online sections.',e:'For students who have run out of school math. Tuition varies by class.',u:'https://eulercircle.com'},
+{n:'Academy of Art Pre-College (PCADE)',h:[1, "guess", "Free courses with open registration.", ""],o:'Academy of Art University',t:'summer',i:['arts'],g:[9,12],c:'free',held:'sf',elig:['any'],d:{rolling:true},dn:'Summer sessions; check the site for registration',desc:'Free college-level art and design courses, plus Saturday High School Intensives on campus in SF.',e:'Current high school students under 19.',u:'https://www.academyart.edu/academics/pre-college/'},
+{n:'826 Valencia teen writing programs',h:[1, "guess", "Free, open workshops.", ""],o:'826 Valencia',t:'class',i:['writing','arts'],g:[8,12],c:'free',held:'sf',elig:['any'],d:{rolling:true},dn:'Workshops year-round; Young Authors\' Workshop each summer',desc:'Free writing and publishing workshops, plus a 2-week summer writing intensive for high schoolers.',e:'Ages 13–18. Priority for under-resourced schools and communities.',u:'https://www.826valencia.org/programs/'},
+{n:'COSMOS (California State Summer School for Mathematics & Science)',h:[4,'secondary','About 9,000 applications for roughly 1,000 spots; a UC report cites about 16%.','https://www.lumiere-education.com/post/cosmos-acceptance-rate-2027'],o:'University of California',t:'summer',i:['math','science','engineering','cs','medicine'],g:[8,12],c:'fee',held:'various',elig:['any'],d:{date:'2027-02-05'},dn:'Due Feb 5, 2027 (opens Jan 6, 2027)',desc:'Four-week residential STEM program on a UC campus (Davis, Irvine, Los Angeles, Merced, San Diego or Santa Cruz), July 5 to 31, 2027.',e:'California high school students finishing grades 8–12. About $5,800 plus a $46 application fee; financial aid up to the full cost for qualifying CA residents.',u:'https://cosmos-ucop.ucdavis.edu/app/main'},
+{n:'California State Summer School for the Arts (CSSSA)',h:[4,'official','The state agency running it calls admission highly competitive; up to 500 students a summer.','https://www.csssa.ca.gov/'],o:'State of California',t:'summer',i:['arts','writing'],g:[8,12],c:'fee',held:'la',elig:['any'],d:{month:4},dn:'Usually late April (application and scholarship deadline)',desc:'Four-week pre-professional arts school at CalArts in Valencia: animation, film, music, theater, dance, visual arts, writing and architecture.',e:'California residents in grades 8–12. $5,174 tuition (2026) plus a $20 application fee; nearly 60% of students got full or partial scholarships in 2024.',u:'https://www.csssa.ca.gov/'},
+{n:'UCSB Research Mentorship Program (RMP)',h:[5,'secondary','An admissions guide estimates about 2.5–2.7% acceptance.','https://www.lumiere-education.com/post/all-you-need-to-know-about-uc-santa-barbara-s-research-mentorship-program'],o:'UC Santa Barbara Summer Sessions',t:'summer',i:['science','engineering','medicine','math','cs'],g:[10,11],c:'fee',held:'centralcoast',elig:['any'],d:{date:'2027-02-15'},dn:'Priority deadline Feb 15, 2027; final deadline early March',desc:'Seven weeks of university research with a UCSB mentor, earning college credit. June to July 2027.',e:'Grades 10–11 with a 3.80+ weighted GPA. 2026 costs were about $5,675 commuting or $13,274 residential; 2027 prices post in December.',u:'https://www.summer.ucsb.edu/programs/research-mentorship-program/overview'},
+{n:'UCSB Summer Research Academies',h:[3,'guess','A selective application with a GPA minimum, but a larger program than RMP.',''],o:'UC Santa Barbara Summer Sessions',t:'summer',i:['science','engineering','cs','environment'],g:[9,11],c:'fee',held:'centralcoast',elig:['any'],d:{date:'2027-02-09'},dn:'Priority Feb 9, 2027; regular Mar 2; late Mar 29',desc:'Four-week research-track program at UCSB where small groups complete a research project and earn college credit.',e:'Grades 9–11 with a 3.60+ weighted GPA. Applications open Dec 15, 2026.',u:'https://summer.ucsb.edu/programs/summer-research-academies/admissions'},
+{n:'UC Davis Young Scholars Program',h:[4,'official','UC Davis says about 10–15% are accepted; 40 students a year.','https://education.ucdavis.edu/ysp-faq'],o:'UC Davis School of Education',t:'summer',i:['science','environment','medicine'],g:[10,11],c:'fee',held:'sacramento',elig:['any'],d:{month:3},dn:'Usually mid-March; the 2027 application opens Jan 1, 2027',desc:'Six weeks of one-on-one research in UC Davis labs in biology, agriculture and environmental science, living in the dorms. June 20 to Aug 1, 2027.',e:'Must be 16 by the first day and under 18 at the end. Fee-based (around $7,500 in past years) with need-based reductions.',u:'https://education.ucdavis.edu/young-scholars-program'},
+{n:'UC San Diego Research Scholars: Marine Science',h:[2,'guess','A paid enrichment program with an application; most qualified applicants likely get in.',''],o:'UC San Diego Extended Studies',t:'class',i:['science','environment'],g:[9,12],c:'fee',held:'sandiego',elig:['any'],d:{date:'2027-02-08'},dn:'Winter due Feb 8, 2027; spring due Mar 5, 2027',desc:'Marine science team projects for high schoolers that build peer networks and environmental advocacy. Other tracks cover bioengineering, life sciences and psychology.',e:'Grades 9–12. Tuition varies by track.',u:'https://researchscholars.ucsd.edu/currentprograms/marinescience/index.html'},
+{n:'SDSC Research Experience for High School Students (REHS)',h:[4,'official','About 45 students are selected each summer.','https://education.sdsc.edu/studenttech/teams-builds-and-programs-their-robots-for-thecompetition/'],o:'San Diego Supercomputer Center, UC San Diego',t:'internship',i:['cs','science','math'],g:[10,12],c:'fee',held:'sandiego',elig:['sandiego'],d:{month:3},dn:'Usually opens Feb 15 and closes Mar 15',desc:'Eight-week summer research internship in computational science with an SDSC mentor, ending in a poster session.',e:'California residents in grades 10–12 at a San Diego-area high school. A $975 registration fee now applies.',u:'https://education.sdsc.edu/studenttech/rehs/'},
+{n:'UCSD Advanced Research Experience (ARE)',h:[4,'official','Only about 20 students are selected.','https://education.sdsc.edu/studenttech/'],o:'San Diego Supercomputer Center, UC San Diego',t:'summer',i:['cs','engineering','science'],g:[10,12],c:'fee',held:'sandiego',elig:['any'],d:{month:1},dn:'Usually opens Jan 2 and closes Jan 31',desc:'Fast-paced four- to five-week research experience rotating through several UC San Diego research disciplines.',e:'High school students. Free to apply; the research project fee was $2,000 in 2026.',u:'https://education.sdsc.edu/studenttech/ucsd-anita-borg-leadership-and-engagement-able-advanced-research-experience-copy'},
+{n:'Aquarium of the Pacific VolunTEENs',h:[3,'guess','An application plus an onsite interview, with limited spots.',''],o:'Aquarium of the Pacific, Long Beach',t:'volunteer',i:['science','environment','service'],g:[9,12],c:'free',held:'la',elig:['any'],d:{rolling:true},dn:'Check the site for the next application window',desc:'Teen volunteers help guests and support aquarium programs after training.',e:'Online application and onsite interview; at least 60 volunteer hours. Check the site for age limits.',u:'https://aquariumofpacific.org/volunteer/volunteens'},
+{n:'Monterey Bay Aquarium Teen Conservation Leaders',h:[3,'guess','The aquarium\'s flagship teen program, with an application and limited spots.',''],o:'Monterey Bay Aquarium',t:'volunteer',i:['science','environment','service'],g:[9,12],c:'free',held:'centralcoast',elig:['any'],d:{rolling:true},dn:'Check the site for the next intake',desc:'Service-learning program where teens interpret exhibits for guests, build leadership skills and earn community service hours.',e:'High school students who can get to Monterey regularly.',u:'https://www.montereybayaquarium.org/'},
+{n:'California Science & Engineering Fair (CSEF)',h:[3,'official','Students qualify through a county or regional fair first; about 900 reach the state fair.','https://csef.usc.edu/'],o:'California Science & Engineering Foundation',t:'competition',i:['science','engineering','cs','math','medicine'],g:[6,12],c:'check',held:'la',elig:['any'],d:{month:2},dn:'Usually qualify at your county fair in Feb–Mar; the state fair is in April',desc:'The statewide science fair for grades 6–12. Top projects can go on to ISEF, which is in Los Angeles May 8–14, 2027.',e:'Enter through your county or regional fair (for example, Synopsys in Santa Clara County). County fees vary.',u:'https://csef.usc.edu/'},
+{n:'DOE Regional Science Bowl (Bay Area)',h:[1,'official','Open to Bay Area school teams; register early.','https://www.sandia.gov/about/community/education-programs/doe-sciencebowl-ca'],o:'Sandia National Laboratories',t:'competition',i:['science','math','engineering'],g:[6,12],c:'free',held:'eastbay',elig:['any'],d:{month:12},dn:'High school event Jan 23, 2027; middle school Mar 13, 2027; register through your school',desc:'Fast-paced team quiz on science and math at Las Positas College in Livermore. Winners go to the national finals in Washington, D.C.',e:'Teams of 4–5 from one school.',u:'https://www.sandia.gov/about/community/education-programs/doe-sciencebowl-ca'},
+{n:'SABLE: Student Advisory Board on Legislation in Education',h:[1,'official','Open registration for the regional pipeline.','https://casc.net/programs/sable/'],o:'California Association of Student Councils',t:'leadership',i:['civics','writing'],g:[9,12],c:'fee',held:'various',elig:['any'],d:{month:9},dn:'Usually opens in early September',desc:'A 6-month program where students write education policy proposals and present them to state legislators in Sacramento.',e:'California students. $10 registration, with extra costs for the Sacramento conference. Scholarships available.',u:'https://casc.net/programs/sable/'},
+{n:'State Board of Education Student Member',h:[5,'official','One student is appointed by the Governor each year; 12 semifinalists are chosen.','https://www.cde.ca.gov/be/ms/mm/documents/sbmpapplication2027-28.pdf'],o:'California State Board of Education',t:'leadership',i:['civics'],g:[11,11],c:'free',held:'sacramento',elig:['any'],d:{month:10},dn:'Usually due in the fall of junior year',desc:'Serve a one-year term as the only student with a vote on California\'s State Board of Education.',e:'Juniors at a California public high school who will be seniors in good standing.',u:'https://www.cde.ca.gov/be/ms/mm/'},
+{n:'UCLA Summer Courses for High School Students',h:[2,'official','Open enrollment for students who meet the age and GPA rules.','https://summer.ucla.edu/academiccourses/uclastudent/policies'],o:'UCLA Summer Sessions',t:'summer',i:['science','math','cs','writing','arts','civics'],g:[9,12],c:'fee',held:'la',elig:['any'],d:{month:2,opens:true},dn:'Enrollment usually opens mid-February',desc:'Take real UCLA courses for credit over the summer, in person or online.',e:'15+ by the first day, with a 3.0 unweighted GPA. Summer Scholars Support scholarships are available for CA students in grades 9–11.',u:'https://summer.ucla.edu/'},
+{n:'UCLA Bruin Ascent Summer Experience (BASE)',h:[4,'guess','A scholarship program with limited spots.',''],o:'UCLA Summer Sessions',t:'summer',i:['science','math','writing','civics'],g:[10,11],c:'free',held:'online',elig:['any'],d:{month:4},dn:'Usually closes mid-April (Apr 15 in 2025)',desc:'Six-week online scholarship program that gives students a head start on college coursework.',e:'California 10th and 11th graders from economically under-resourced communities.',u:'https://summer.ucla.edu/fees'},
+{n:'Salk Institute Heithoff-Brody High School Scholars',h:[4,'official','Salk describes it as a select group of San Diego County students each summer.','https://www.salk.edu/about/education-outreach/programs/high-school-scholars'],o:'Salk Institute for Biological Studies',t:'internship',i:['science','medicine'],g:[10,12],c:'paid',held:'sandiego',elig:['sandiego'],d:{date:'2027-02-15'},dn:'Due Feb 15, 2027, 11:59pm (opened Dec 1, 2026)',desc:'Eight-week paid lab internship at the Salk Institute in La Jolla, June 14 to Aug 6, 2027, ending with a research symposium.',e:'16 or older, living and going to school in San Diego County, with at least one high school biology class. Needs a resume and transcript.',u:'https://www.salk.edu/about/education-outreach/programs/high-school-scholars'},
+{n:'Scripps Research High School Summer Internship (REACH)',h:[4,'guess','Limited to students at nine partner schools, with a small cohort.',''],o:'Scripps Research, La Jolla',t:'internship',i:['science','medicine'],g:[10,12],c:'paid',held:'sandiego',elig:['sandiego'],d:{rolling:true},dn:'Check with your school; dates are posted each winter',desc:'Seven-week paid lab internship with a graduate student mentor, June 21 to Aug 6, 2027. The stipend has been about $5,000.',e:'Only students at Scripps REACH partner high schools in San Diego County; ask your school counselor.',u:'https://education.scripps.edu/k-12-outreach/ca-outreach/hs-internships'},
+{n:'Scripps Research Translational Institute Student Research Internship',h:[4,'guess','A competitive program that also takes college and medical students.',''],o:'Scripps Research Translational Institute',t:'internship',i:['medicine','science','cs'],g:[10,12],c:'check',held:'sandiego',elig:['any'],d:{month:3},dn:'Usually late March (Mar 30 in 2026)',desc:'Mentored translational research in health and digital medicine, 8 or 10 weeks in summer 2027 (June 1 or June 14 to Aug 6).',e:'Open to highly motivated high school students. Apply on the SRTI website.',u:'https://www.scripps.edu/science-and-medicine/translational-institute/education-and-training/student-research-internship'},
+{n:'City of Hope Roberts Summer Student Academy',h:[5,'secondary','A past cycle accepted about 82 of 2,100 applicants (45 high schoolers), under 2%.','https://www.lumiere-education.com/post/eugene-and-ruth-roberts-summer-student-academy-is-it-worth-it'],o:'City of Hope, Duarte',t:'internship',i:['medicine','science'],g:[11,12],c:'paid',held:'la',elig:['any'],d:{date:'2027-02-01'},dn:'Due Feb 1, 2027, 11:59pm (portal opening date not posted yet)',desc:'Ten-week, full-time paid biomedical research internship in cancer and diabetes labs, with weekly seminars.',e:'At least 16 by June 1, U.S. citizen or permanent resident, finished high school biology and chemistry.',u:'https://www.cityofhope.org/education/summer-student-academy'},
+{n:'Stanford Clinical Neuroscience Immersion (CNI-X)',h:[3,'secondary','A college guide reports about 30% are accepted.','https://www.collegetransitions.com/blog/summer-programs/clinical-neuroscience-immersion-experience-stanford-university/'],o:'Stanford Psychiatry',t:'summer',i:['medicine','science'],g:[10,12],c:'fee',held:'southbay',elig:['any'],d:{date:'2027-02-01'},dn:'Usually due Feb 1 (listed as Feb 1, 2027)',desc:'Two-week program on neuroscience, psychiatry and psychology with Stanford faculty, in person or on Zoom.',e:'High school sophomores, juniors and seniors. 2026 prices were $3,325 in person and $1,725 virtual; scholarships available.',u:'https://med.stanford.edu/psychiatry/special-initiatives/CNIX'},
+{n:'Stanford SHTEM Summer Internship',h:[4,'secondary','Described by guides as a selective research program.','https://pioneeracademics.com/news/stanford-shtem-science-humanities-technology-engineering-mathematics-summer-internship-high-schoolers-participation-guide/'],o:'Stanford Compression Forum',t:'internship',i:['engineering','cs','science','writing','arts'],g:[11,12],c:'check',held:'southbay',elig:['any'],d:{month:12,opens:true},dn:'Applications expected to open in December 2026; decisions late March or early April',desc:'Eight-week in-person research internship at Stanford mixing science, humanities, technology, engineering and math in small mentored groups.',e:'Current 11th or 12th graders, U.S. citizens or permanent residents, at least 14 by June 20, 2027.',u:'https://compression.stanford.edu/outreach/shtem-summer-internships-high-schoolers'},
+{n:'Stanford Genomics Research Internship (GRIPS)',h:[4,'guess','A free Stanford lab internship with limited spots.',''],o:'Stanford Genetics Department',t:'internship',i:['science','medicine','cs'],g:[10,12],c:'free',held:'southbay',elig:['sf','eastbay','southbay','northbay'],d:{month:2},dn:'Usually end of February (Feb 28 in 2026); posted in December',desc:'Eight weeks, 20 hours a week, doing genomics research in a Stanford lab with a mentor.',e:'Bay Area high school students. Free program with a $55 application fee (aid available).',u:'https://med.stanford.edu/genetics/education/GRIPS.html'},
+{n:'Stanford Young Investigators',h:[4,'guess','Local-only internship with a small number of lab spots.',''],o:'Stanford Doerr School of Sustainability',t:'internship',i:['environment','science','engineering'],g:[10,12],c:'check',held:'southbay',elig:['southbay'],d:{rolling:true},dn:'Check the site for the next application window',desc:'Summer research in sustainability and earth science labs on the Stanford campus.',e:'Must have finished at least one year of high school, and live and attend school in the Bay Area within 25 driving miles of Stanford.',u:'https://sustainability.stanford.edu/admissions-education/k-12-outreach/young-investigators'},
+{n:'Stanford EXPLORE Lecture Series',h:[2,'guess','Registration-based lecture series with a transcript upload.',''],o:'Stanford School of Medicine',t:'summer',i:['medicine','science'],g:[9,12],c:'check',held:'southbay',elig:['any'],d:{month:3,opens:true},dn:'Registration opens Mar 1, 2027; program July 6–30, 2027',desc:'Four weeks of weekday-morning lectures by Stanford researchers on topics like careers in medicine and immunology. Join on Zoom or on campus.',e:'High school students; you upload a transcript when registering.',u:'https://med.stanford.edu/explore/explore-registration.html'},
+{n:'UC Berkeley Academic Talent Development Program (ATDP)',h:[2,'guess','Students apply based on academic readiness; most who qualify get a spot.',''],o:'UC Berkeley School of Education',t:'summer',i:['math','science','writing','cs','arts','civics'],g:[7,11],c:'fee',held:'eastbay',elig:['any'],d:{month:4},dn:'Usually standard deadline early April (early deadline early March; rolling until late May)',desc:'Six-week summer courses at UC Berkeley, many approved for high school A–G credit.',e:'Students in grades 7–11. Tuition varies by course, and a financial aid fund helps qualified students attend.',u:'https://atdp.berkeley.edu/sd/'},
+{n:'Lawrence Hall of Science Teen Internship',h:[3,'guess','A paid internship with workshop training and limited spots.',''],o:'The Lawrence, UC Berkeley',t:'internship',i:['science','service'],g:[9,12],c:'paid',held:'eastbay',elig:['any'],d:{month:1},dn:'Usually mid-January (Jan 15 in 2026)',desc:'Help run summer science camps for kids after spring workshop trainings. The 2026 stipend was $3,500 for the full summer.',e:'Current high school students. Oakland teens are especially encouraged to apply.',u:'https://lawrencehallofscience.org/teen-internship-programs/'},
+{n:'Pepperwood Preserve TeenNat',h:[3,'guess','A free summer program with a small cohort.',''],o:'Pepperwood Preserve, Santa Rosa',t:'summer',i:['environment','science','arts'],g:[9,11],c:'free',held:'northbay',elig:['any'],d:{rolling:true},dn:'Applications usually open in spring',desc:'Free six-week summer program on a 3,200-acre nature preserve mixing field science and art.',e:'Teens in grades 9–11 who can get to Santa Rosa for the summer.',u:'https://www.pepperwoodpreserve.org/'},
+{n:'Marin Science Seminar Interns',h:[1,'official','Open to Marin high schoolers who can attend the sessions.','https://marinscienceseminar.com/interns/'],o:'Marin Science Seminar',t:'volunteer',i:['science','service'],g:[9,12],c:'free',held:'northbay',elig:['northbay'],d:{rolling:true},dn:'Each semester; the fall deadline is usually early September',desc:'Help run Wednesday evening science talks for teens at Terra Linda High School in San Rafael, with options for school-to-career credit.',e:'High school students living in or attending school in Marin County. Attend 6 sessions a semester.',u:'https://marinscienceseminar.com/interns/'},
+{n:'Marin County Career Explorer Program',h:[2,'guess','A county program focused on youth facing barriers, with many placements.',''],o:'County of Marin',t:'internship',i:['civics','service'],g:[10,12],c:'paid',held:'northbay',elig:['northbay'],d:{month:5},dn:'Usually closes in early May (May 8 in 2026)',desc:'Eight-week paid summer internship in county departments; more than 500 young people have completed it.',e:'Marin youth ages 15–21, especially those facing barriers to employment.',u:'https://www.marincounty.gov/news-releases/applications-open-countys-eight-week-career-explorer-program'},
+{n:'LINC Summer High School Program',h:[3,'guess','Teams of about 12–20 per site, with interviews.',''],o:'Golden Gate National Parks Conservancy',t:'internship',i:['environment','science','service'],g:[9,12],c:'paid',held:'sf',elig:['sf','eastbay','southbay','northbay'],d:{month:3},dn:'Usually mid-March (Mar 15 in 2026)',desc:'Six-week paid summer program doing park stewardship and community science in the Golden Gate National Parks.',e:'High school students in Alameda, Contra Costa, Marin, San Francisco, San Mateo or Solano County. No experience needed.',u:'https://www.parksconservancy.org/linc'},
+{n:'MOCA Teen Program',h:[4,'guess','A small paid cohort chosen through essays and interviews.',''],o:'Museum of Contemporary Art, Los Angeles',t:'internship',i:['arts','writing'],g:[11,12],c:'paid',held:'la',elig:['any'],d:{month:6},dn:'Usually due around June 1',desc:'Paid yearlong program where teens work with artists, meet museum staff and produce MOCA Teen Night.',e:'High school juniors and seniors (mostly incoming seniors). Must be able to work legally.',u:'https://www.moca.org/education/mocateens'},
+{n:'LACMA Teens',h:[3,'guess','Application-based with a stipend and a limited cohort.',''],o:'Los Angeles County Museum of Art',t:'class',i:['arts','service'],g:[11,12],c:'paid',held:'la',elig:['la'],d:{month:8},dn:'Usually opens July 1 and closes late August (Aug 21 in 2026)',desc:'Ten-week Sunday program on museum education and arts programming, October to February.',e:'LA County residents, ages 16–18, who are juniors or seniors. Selected teens get a stipend.',u:'https://www.lacma.org/learn/schools/lacma_teens'},
+{n:'CHLA Samuels Family High School Internship (LA-HIP)',h:[5,'official','About 240 students trained since 2005, roughly a dozen a year.','https://chla.org/lahip'],o:'Children\'s Hospital Los Angeles',t:'internship',i:['medicine','science'],g:[11,11],c:'paid',held:'la',elig:['la'],d:{rolling:true},dn:'Check the site in winter for the next cycle',desc:'Biomedical research with Saban Research Institute scientists the summer before senior year, plus college prep through the school year.',e:'Current juniors at a public high school in LA County who can work legally in California.',u:'https://chla.org/lahip'},
+{n:'Camp CHLA',h:[3,'guess','A five-day program with limited seats.',''],o:'Children\'s Hospital Los Angeles',t:'summer',i:['medicine'],g:[9,11],c:'check',held:'la',elig:['la'],d:{rolling:true},dn:'Sessions June 14–18 or July 26–30, 2027; check the site for the deadline',desc:'Five days observing and joining in the work of healthcare professionals at Children\'s Hospital Los Angeles.',e:'Current freshmen, sophomores or juniors who live in LA County and haven\'t attended before.',u:'https://www.chla.org/camp-chla'},
+{n:'CHLA High School Summer Volunteer Program',h:[3,'guess','Requires an essay and two recommendations.',''],o:'Children\'s Hospital Los Angeles',t:'volunteer',i:['medicine','service'],g:[10,12],c:'free',held:'la',elig:['any'],d:{rolling:true},dn:'Check the site for the summer application',desc:'Summer volunteering at the hospital, such as escorting families and running play carts.',e:'Ages 15–17 who have finished freshman year. Needs a 300-word essay and two recommendations.',u:'https://chla.org/summer-junior-volunteer-program'},
+{n:'UCLA Health Volunteen Summer Program',h:[3,'guess','Popular program whose sessions fill up.',''],o:'UCLA Health',t:'volunteer',i:['medicine','service'],g:[9,12],c:'free',held:'la',elig:['any'],d:{month:1,opens:true},dn:'Summer 2027 information posts Jan 1, 2027',desc:'Summer volunteering for high school students at UCLA hospitals in Westwood.',e:'High school students; check the site for age limits and required documents.',u:'https://www.uclahealth.org/volunteer/westwood/student-programs/high-school-students'},
+{n:'Mattel Youth Ambassadors',h:[3,'guess','A yearlong cohort with leadership and fundraising duties.',''],o:'UCLA Mattel Children\'s Hospital',t:'leadership',i:['service','medicine'],g:[11,12],c:'free',held:'la',elig:['any'],d:{month:5,opens:true},dn:'Recruitment for the 2027–28 cohort expected to open May 2027',desc:'Teens support the children\'s hospital through service projects, patient-experience work and a fundraiser.',e:'High school students ages 16–18 (16 by Sept 1).',u:'https://www.uclahealth.org/volunteer/programs/mattel-youth-ambassadors'},
+{n:'USC Summer Programs',h:[2,'guess','Rolling review; most students who meet the requirements get in.',''],o:'University of Southern California',t:'summer',i:['engineering','arts','writing','cs','civics','science'],g:[9,12],c:'fee',held:'la',elig:['any'],d:{date:'2027-05-07'},dn:'Due May 7, 2027 at noon PT (reviews are rolling, so apply early)',desc:'Four-week, college-level courses at USC (about June 21 to July 16, 2027) in fields from architecture to engineering.',e:'Must have finished at least 9th grade. $85 application fee; 2027 estimates are about $8,371 commuting or $11,946 living on campus. No financial aid.',u:'https://precollege.usc.edu/summer-programs/admission-tuition-fees'},
+{n:'USC School of Cinematic Arts Summer Program',h:[2,'guess','Application-based, with rolling space in many courses.',''],o:'USC School of Cinematic Arts',t:'summer',i:['arts','writing'],g:[9,12],c:'fee',held:'la',elig:['any'],d:{date:'2027-04-15'},dn:'Due Apr 15, 2027 for U.S. students (opened Dec 1, 2026)',desc:'Summer filmmaking, writing and animation courses at USC, June 25 to Aug 6, 2027.',e:'Check course pages for age rules. Tuition and housing are extra.',u:'https://cinema.usc.edu/summer/applicationinfo.cfm'},
+{n:'Los Angeles County Science & Engineering Fair',h:[1,'official','Open to LA County students in grades 6–12, usually through their school.','https://csef.usc.edu/Fairs/830.html'],o:'LA County Science & Engineering Fair',t:'competition',i:['science','engineering','cs','math','medicine'],g:[6,12],c:'fee',held:'la',elig:['la'],d:{month:1},dn:'Projects usually due in January; fair day is in early March at the Shrine Expo Hall',desc:'One of the oldest science fairs in the West, with about 1,000 students. Top projects go to the state fair and can qualify for ISEF.',e:'LA County students in grades 6–12, registered through a school site coordinator. Fee around $35 per student.',u:'https://www.lascifair.org/'},
+{n:'Riverside County Science & Engineering Fair',h:[1,'official','Open to Riverside County students through their district.','https://www.rcoe.us/about-us/superintendent/office-of-the-superintendent/community-engagement-and-partnerships/student-events/science-and-engineering-fair/'],o:'Riverside County Office of Education',t:'competition',i:['science','engineering','cs','math'],g:[6,12],c:'check',held:'inland',elig:['inland'],d:{date:'2027-02-08'},dn:'Projects due Feb 8, 2027; fair Feb 26–27, 2027',desc:'County science fair at the Riverside Convention Center. Winners advance to the California Science & Engineering Fair.',e:'Riverside County students (grades 4–12), entered through their school district.',u:'https://www.rcoe.us/about-us/superintendent/office-of-the-superintendent/community-engagement-and-partnerships/student-events/science-and-engineering-fair/'},
+{n:'UC Riverside STRIDE Stem Cell Research Program',h:[3,'official','60 high school students are selected each summer.','https://stride.engr.ucr.edu/'],o:'UC Riverside',t:'summer',i:['science','medicine','engineering'],g:[10,12],c:'check',held:'inland',elig:['inland'],d:{rolling:true},dn:'Check the site for the next application window',desc:'Five-week summer research training in stem cell science with UC Riverside mentors.',e:'Inland Empire high school students who are 16 or older by the start date.',u:'https://stride.engr.ucr.edu/'},
+{n:'UC Riverside STEM Summer Camp',h:[1,'guess','A short open-registration camp.',''],o:'UC Riverside',t:'summer',i:['cs','engineering','science'],g:[9,12],c:'check',held:'inland',elig:['inland'],d:{rolling:true},dn:'Summer sessions; check the site for dates',desc:'Two-day hands-on camp covering AR/VR, 3D printing, drones, Python and data analytics.',e:'Current Inland Empire high school students.',u:'https://stemsummercamp.ucr.edu/'},
+{n:'UC Merced Summer Session for High School Students',h:[1,'official','Open enrollment at a discount for rising juniors and seniors.','https://summersession.ucmerced.edu/node/1091'],o:'UC Merced',t:'summer',i:['science','math','cs','writing'],g:[10,11],c:'fee',held:'sacramento',elig:['any'],d:{month:4,opens:true},dn:'Application usually opens in late April',desc:'Take real UC Merced summer courses at a discount for college credit.',e:'Students who will be juniors or seniors in the fall. About $220 per unit ($880 for a 4-unit course); application and campus fees waived.',u:'https://summersession.ucmerced.edu/node/1091'},
+{n:'California Boys & Girls State',h:[4,'guess','Each school nominates only a few juniors.',''],o:'American Legion and American Legion Auxiliary (California)',t:'leadership',i:['civics'],g:[11,11],c:'free',held:'sacramento',elig:['any'],d:{month:3},dn:'Usually picked by your school and a local Legion post in early spring of junior year',desc:'A week in June running a mock state government. There\'s a coed Boys & Girls State and a separate Girls State.',e:'High school juniors nominated by their school. The local sponsor usually pays the fee.',u:'https://www.cagirlsstate.org/'}
+];
+function interpret(text){
+  const terms=text.toLowerCase().split(/[,;\/]|\band\b/).map(s=>s.trim()).filter(Boolean);
+  if(terms.some(t=>['anything','everything','all','any'].includes(t)))return{all:true,cats:[],words:[],unknown:[]};
+  const cats=new Set(),words=[],unknown=[];
+  for(const t of terms){
+    let hit=false;
+    for(const [k,list] of Object.entries(SYN)){
+      if(k===t||list.some(w=>t===w||t.includes(w)&&w.length>3||w.includes(t)&&t.length>3)){cats.add(k);hit=true}
+    }
+    const inText=t.length>2&&D.some(x=>(x.n+' '+x.o+' '+x.desc).toLowerCase().includes(t));
+    if(inText){words.push(t);hit=true}
+    if(!hit)unknown.push(t);
+  }
+  return{all:false,cats:[...cats],words,unknown};
+}
+const TILES=[
+{l:'Coding',s:'apps, websites, games',q:'coding',c:'#2b4c9a'},
+{l:'Robotics',s:'FRC, building bots',q:'robotics',c:'#c0362c'},
+{l:'Space',s:'rockets, astronomy',q:'space',c:'#1b2a4a'},
+{l:'Math',s:'contests, proofs',q:'math',c:'#0d7680'},
+{l:'AI',s:'machine learning, data',q:'ai',c:'#6a3d9a'},
+{l:'Biology',s:'labs, genetics',q:'biology',c:'#1d6b48'},
+{l:'Medicine',s:'doctors, health',q:'medicine',c:'#b0304f'},
+{l:'Engineering',s:'design, electronics',q:'engineering',c:'#b86b12'},
+{l:'Research',s:'experiments, papers',q:'research',c:'#3d5a40'},
+{l:'Environment',s:'climate, oceans, parks',q:'environment',c:'#2f7a3e'},
+{l:'Writing',s:'stories, poetry',q:'writing',c:'#7a4a2a'},
+{l:'Art & design',s:'drawing, film, photo',q:'art',c:'#a8326e'},
+{l:'Government',s:'policy, leadership',q:'government',c:'#34495e'},
+{l:'Volunteering',s:'help your community',q:'volunteer',c:'#c05a2c'},
+{l:'Teaching',s:'tutoring, mentoring',q:'teaching',c:'#5b6b1f'},
+{l:'Museums',s:'science centers, exhibits',q:'museum',c:'#4a3f8f'}];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function when(x){
+  if(x.d.rolling)return{k:Infinity,roll:true};
+  if(x.d.date){const dt=parse(x.d.date);return{k:dt.getTime(),dt,conf:true,past:dt<today,days:Math.round((dt-today)/864e5)}}
+  const m=x.d.month-1,y=m>=today.getMonth()?today.getFullYear():today.getFullYear()+1;
+  return{k:new Date(y,m,15).getTime(),dt:new Date(y,m,1),conf:false};
+}
+D.forEach((x,i)=>{x.id=i;x.w=when(x);x.txt=(x.n+' '+x.o+' '+x.desc+' '+x.e).toLowerCase()});
+const LV=['','Open','Approachable','Moderate','Selective','Very selective'];
+const KIND={official:'from the program',secondary:'from blogs & guides',guess:'our estimate'};
+const TCOL={competition:'#a8650f',summer:'#c0362c',internship:'#1d5f8a',volunteer:'#2f7a3e',class:'#6a3d9a',leadership:'#34495e'};
+const ICON={
+competition:'<path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 12v4M8 20h8M9.5 16h5v4h-5z"/>',
+summer:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+internship:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+volunteer:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+class:'<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>',
+leadership:'<path d="M5 21V4h11l-2 4 2 4H5"/>'};
+const svg=t=>`<svg viewBox="0 0 24 24">${ICON[t]}</svg>`;
+const TBLURB={competition:'Math, science & coding contests',summer:'Camps, research & college courses',internship:'Paid jobs & research internships',volunteer:'Museums, tech help & more',class:'Coding, math & writing',leadership:'Youth councils & boards'};
+function renderTypes(){
+  $('types').innerHTML=Object.entries(TYPES).map(([k,l])=>{const n=D.filter(x=>x.t===k&&passes(x,'typ')).length;
+    return `<button type="button" class="tcard" style="--c:${TCOL[k]}" data-t="${k}" aria-pressed="${S.typ.has(k)}"><span class="mono">${svg(k)}</span><span><b>${esc(l)}</b><small>${esc(TBLURB[k])}</small></span><em>${n}</em></button>`}).join('');
+}
+$('types').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(!b)return;const k=b.dataset.t;S.typ.has(k)?S.typ.delete(k):S.typ.add(k);shown=20;update();document.querySelector('.results').scrollIntoView({behavior:'smooth'})});
+const COSTL={free:'Free',paid:'Pays you',fee:'You pay',check:'Cost not listed'};
+
+/* saved (this browser only) */
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem('baybound.saved')||'[]'))}catch(e){}
+function persist(){try{localStorage.setItem('baybound.saved',JSON.stringify([...saved]))}catch(e){}$('savedN').textContent=saved.size;$('savedN').hidden=!saved.size}
+
+/* filter definitions: key, label, options, single?, predicate */
+const eligName=x=>x.elig.length===NORCAL.length&&NORCAL.every(r=>x.elig.includes(r))?'Northern California':x.elig.map(r=>AREAS[r]).join(' / ');
+const GR=[6,7,8,9,10,11,12];
+const REGIONS=[['sf','Bay Area: San Francisco'],['eastbay','Bay Area: East Bay'],['southbay','Bay Area: South Bay & Peninsula'],['northbay','Bay Area: North Bay'],['sacramento','Sacramento & Central Valley'],['centralcoast','Central Coast'],['la','Los Angeles & Orange County'],['inland','Inland Empire'],['sandiego','San Diego']];
+const FILTERS=[
+ {k:'grade',l:'Grade',single:1,opts:GR.map(g=>[String(g),g+'th grade']),test:(x,v)=>+v>=x.g[0]&&+v<=x.g[1]},
+ {k:'area',l:'Your area',single:1,opts:REGIONS,
+   note:'Hides programs only open to other regions. Many programs accept anyone in California, so use Location to see what\'s near you.',test:(x,v)=>x.elig.includes('any')||x.elig.includes(v)},
+ {k:'int',l:'Interest',opts:Object.entries(INTS),test:(x,vs)=>x.i.some(c=>vs.has(c))},
+ {k:'typ',l:'Type',opts:Object.entries(TYPES),test:(x,vs)=>vs.has(x.t)},
+ {k:'cost',l:'Cost',opts:Object.entries(COSTL),test:(x,vs)=>vs.has(x.c)},
+ {k:'lvl',l:'Difficulty',opts:LV.slice(1).map((l,i)=>[String(i+1),l]),test:(x,vs)=>vs.has(String(x.h[0]))},
+ {k:'within',l:'Deadline',single:1,opts:[['1','Next month'],['3','Next 3 months'],['6','Next 6 months'],['roll','Rolling / any time']],
+   test:(x,v)=>v==='roll'?!!x.w.roll:(x.w.roll||x.w.k<=new Date(today.getFullYear(),today.getMonth()+(+v),today.getDate()).getTime())},
+ {k:'held',l:'Location',opts:[...REGIONS,['online','Online'],['various','Multiple campuses']],test:(x,vs)=>vs.has(x.held)}
+];
+const S={};FILTERS.forEach(f=>S[f.k]=new Set());
+let qText='',savedOnly=false,shown=20;
+
+function qTest(x){
+  if(!qText)return true;
+  const r=interpret(qText);
+  if(r.all)return true;
+  const raw=qText.toLowerCase().trim();
+  return x.txt.includes(raw)||x.i.some(c=>r.cats.includes(c))||r.words.some(w=>x.txt.includes(w));
+}
+function passes(x,skip){
+  if(x.w.past)return false;
+  if(savedOnly)return saved.has(x.n);
+  if(skip!=='q'&&!qTest(x))return false;
+  for(const f of FILTERS){
+    if(f.k===skip||!S[f.k].size)continue;
+    const v=f.single?[...S[f.k]][0]:S[f.k];
+    if(!f.test(x,v))return false;
+  }
+  return true;
+}
+
+/* build dropdowns */
+$('filters').innerHTML=FILTERS.map(f=>`<div class="dd" data-k="${f.k}"><button type="button" class="ddb" aria-expanded="false" aria-haspopup="true"><span class="lab">${esc(f.l)}:</span><span class="val"></span></button><div class="ddp" hidden role="group" aria-label="${esc(f.l)}"></div></div>`).join('');
+function renderDD(){
+  for(const f of FILTERS){
+    const dd=document.querySelector(`.dd[data-k=${f.k}]`),b=dd.querySelector('.ddb'),p=dd.querySelector('.ddp'),sel=S[f.k];
+    const names=f.opts.filter(([v])=>sel.has(v)).map(([,l])=>l);
+    b.querySelector('.val').textContent=!names.length?'Any':names.length===1?names[0]:`${names.length} selected`;
+    b.classList.toggle('on',!!names.length);
+    b.classList.toggle('req',(f.k==='grade'||f.k==='area')&&!names.length);
+    const counts=Object.fromEntries(f.opts.map(([v])=>[v,D.filter(x=>passes(x,f.k)&&f.test(x,f.single?v:new Set([v]))).length]));
+    p.innerHTML=(f.note?`<div class="note">${esc(f.note)}</div>`:'')+f.opts.map(([v,l])=>`<label class="opt${counts[v]?'':' zero'}"><input type="${f.single?'radio':'checkbox'}" name="f-${f.k}" value="${esc(v)}"${sel.has(v)?' checked':''}>${esc(l)}<span class="ct">${counts[v]}</span></label>`).join('')+
+      (f.single&&sel.size?`<label class="opt"><input type="radio" name="f-${f.k}" value=""> Any</label>`:'');
+  }
+}
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.ddb');if(!b)return;
+  const p=b.nextElementSibling,open=p.hidden;
+  closeDDs();if(open){p.hidden=false;b.setAttribute('aria-expanded','true')}
+});
+$('filters').addEventListener('change',e=>{
+  const inp=e.target,dd=inp.closest('.dd'),k=dd.dataset.k,f=FILTERS.find(f=>f.k===k);
+  if(f.single){S[k].clear();if(inp.value)S[k].add(inp.value);closeDDs()}
+  else inp.checked?S[k].add(inp.value):S[k].delete(inp.value);
+  shown=20;update(k);
+});
+function closeDDs(){document.querySelectorAll('.ddp').forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDDs()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDDs()});
+
+/* search box */
+let qt;
+$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{qText=$('q').value.trim();shown=20;
+  const r=qText?interpret(qText):null;
+  $('qhint').textContent=r&&!r.all&&r.cats.length?'Also matching: '+r.cats.map(c=>INTS[c]).join(', '):'';
+  update()},150)});
+
+/* chips */
+function renderChips(){
+  const c=[];
+  if(savedOnly)c.push(`<button class="chip" data-k="saved">Saved only <i>×</i></button>`);
+  if(qText)c.push(`<button class="chip" data-k="q">“${esc(qText)}” <i>×</i></button>`);
+  for(const f of FILTERS)for(const [v,l] of f.opts)if(S[f.k].has(v))c.push(`<button class="chip" data-k="${f.k}" data-v="${esc(v)}" aria-label="Remove ${esc(f.l)}: ${esc(l)}">${esc(f.l)}: ${esc(l)} <i>×</i></button>`);
+  $('chips').innerHTML=c.join('')+(c.length?'<button class="clear" id="clearAll">Clear all</button>':'');
+}
+$('chips').addEventListener('click',e=>{
+  if(e.target.closest('#clearAll')){for(const k in S)S[k].clear();qText='';$('q').value='';$('qhint').textContent='';savedOnly=false;navState();update();return}
+  const ch=e.target.closest('.chip');if(!ch)return;
+  const k=ch.dataset.k;
+  if(k==='saved'){savedOnly=false;navState()}else if(k==='q'){qText='';$('q').value='';$('qhint').textContent=''}else S[k].delete(ch.dataset.v);
+  update();
+});
+
+/* results */
+function datePill(x){
+  const w=x.w,lab=x.d.opens?'Opens ':'';
+  if(w.roll)return `<span class="pill p-usual">Rolling</span>`;
+  if(w.conf)return `<span class="pill p-date">${lab}${w.dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</span>`+(w.days<=30&&!x.d.opens?`<span class="pill p-soon">Closing soon · ${w.days}d</span>`:'');
+  return `<span class="pill p-usual" title="Not posted yet; based on past years">${x.d.opens?'Usually opens':'Usually'} ${w.dt.toLocaleDateString('en-US',{month:'short'})}</span>`;
+}
+const bars=lv=>`<span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=lv?'on':''}"></i>`).join('')}</span>`;
+const initials=x=>{const w=x.n.replace(/\(.*?\)/g,'').split(/[\s:\/-]+/).filter(s=>/^[A-Z0-9]/.test(s));return (w[0]?.[0]||'')+(w[1]?.[0]||'')};
+const heart='<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>';
+const pin='<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>';
+function card(x){
+  return `<article class="card"><div class="mono" style="--c:${TCOL[x.t]}" aria-hidden="true">${svg(x.t)}</div>
+  <div><p class="org">${esc(x.o)}</p><h3><button data-open="${x.id}">${esc(x.n)}</button></h3><p class="sn">${esc(x.desc)}</p>
+   <div class="meta"><span class="loc">${pin}${esc(AREAS[x.held])}</span>${datePill(x)}<span class="pill p-type">${esc(TYPES[x.t])}</span><span class="pill p-${x.c}">${esc(COSTL[x.c])}</span><span class="lvl l${x.h[0]}" title="Difficulty ${x.h[0]} of 5">${bars(x.h[0])}${LV[x.h[0]]}</span>${x.elig.includes('any')?'':`<span class="pill p-check">${esc(eligName(x))} students only</span>`}</div></div>
+  <div class="acts"><button class="save" data-save="${x.id}" aria-pressed="${saved.has(x.n)}" aria-label="${saved.has(x.n)?'Unsave':'Save'} ${esc(x.n)}">${heart}</button><button class="view" data-open="${x.id}">View opportunity</button></div></article>`;
+}
+function sortFn(a,b){const s=$('sort').value;
+  return s==='easy'?a.h[0]-b.h[0]||a.w.k-b.w.k:s==='hard'?b.h[0]-a.h[0]||a.w.k-b.w.k:s==='name'?a.n.localeCompare(b.n):a.w.k-b.w.k||a.h[0]-b.h[0]}
+function update(){
+  const res=D.filter(x=>passes(x)).sort(sortFn);
+  let hidden=0;
+  if(S.area.size){const a=[...S.area][0];hidden=D.filter(x=>!x.w.past&&!(x.elig.includes('any')||x.elig.includes(a))).length}
+  const need=[!S.grade.size&&'grade',!S.area.size&&'area'].filter(Boolean);
+  $('rc').innerHTML=`${res.length} ${res.length===1?'opportunity':'opportunities'}<small>${need.length?`Set your ${need.join(' and ')} to see only what you can apply to.`:hidden?`${hidden} hidden because they're only for other areas.`:'Showing everything you can apply to.'}</small>`;
+  if(!res.length){$('list').innerHTML=`<div class="empty"><b>${savedOnly?'Nothing saved yet':'No matches'}</b>${savedOnly?'Tap the heart on any opportunity to save it here.':'Try removing a filter above or clearing your search.'}</div>`}
+  else $('list').innerHTML=res.slice(0,shown).map(card).join('')+(res.length>shown?`<button class="ghost more" id="more">Show ${Math.min(20,res.length-shown)} more</button>`:'');
+  renderDD();renderChips();renderTypes();
+}
+$('list').addEventListener('click',e=>{
+  if(e.target.closest('#more')){shown+=20;update();return}
+  const s=e.target.closest('[data-save]');if(s){const x=D[+s.dataset.save];saved.has(x.n)?saved.delete(x.n):saved.add(x.n);persist();update();return}
+  const o=e.target.closest('[data-open]');if(o)openDet(D[+o.dataset.open]);
+});
+$('sort').addEventListener('change',update);
+
+/* detail dialog */
+function openDet(x){
+  const r=interpret([...S.int].map(c=>INTS[c]).concat(qText?[qText]:[]).join(', '));
+  const why=[...x.i.filter(c=>S.int.has(c)||r.cats.includes(c)).map(c=>INTS[c])];
+  const [lv,k,basis,url]=x.h;
+  const grades=x.g[0]===x.g[1]?`Grade ${x.g[0]}`:`Grades ${x.g[0]}–${x.g[1]}`;
+  $('det').innerHTML=`<div class="dh"><div class="mono" style="--c:${TCOL[x.t]}" aria-hidden="true">${svg(x.t)}</div><div><p class="org">${esc(x.o)}</p><h2 id="detT">${esc(x.n)}</h2></div><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <dl class="facts">
+      <div class="fact"><dt>${x.d.opens?'Opens':'Deadline'}</dt><dd>${esc(x.dn)}</dd></div>
+      <div class="fact"><dt>Cost</dt><dd>${esc(COSTL[x.c])}</dd></div>
+      <div class="fact"><dt>Who</dt><dd>${grades}${x.elig.includes('any')?'':' · '+esc(eligName(x))+' only'}</dd></div>
+      <div class="fact"><dt>Where</dt><dd>${esc(AREAS[x.held])} · ${esc(TYPES[x.t])}</dd></div>
+    </dl>
+    ${why.length?`<p class="why">Matches your interests: ${esc(why.join(', '))}</p>`:''}
+    <h3>About</h3><p>${esc(x.desc)}</p>
+    <h3>Eligibility & details</h3><p>${esc(x.e)}</p>
+    <h3>How hard to get in</h3>
+    <p><span class="lvl l${lv}">${bars(lv)}${LV[lv]} (${lv}/5)</span> <span class="srcTag ${k}">${KIND[k]}</span></p>
+    <p>${esc(basis)}${url?` <a href="${esc(url)}" target="_blank" rel="noopener">Source</a>`:''}</p>
+    <div class="dlinks"><a class="view" href="${esc(x.u)}" target="_blank" rel="noopener">Official site →</a>${x.p?`<a class="ghost" href="${esc(x.p.u)}" target="_blank" rel="noopener">${esc(x.p.l)} →</a>`:''}<button class="ghost" data-save="${x.id}" id="detSave">${saved.has(x.n)?'♥ Saved':'♡ Save'}</button></div>
+  </div>`;
+  show($('det'));
+}
+$('det').addEventListener('click',e=>{
+  if(e.target===$('det')||e.target.closest('[data-close]')){hide($('det'));return}
+  const s=e.target.closest('#detSave');if(s){const x=D[+s.dataset.save];saved.has(x.n)?saved.delete(x.n):saved.add(x.n);persist();s.textContent=saved.has(x.n)?'♥ Saved':'♡ Save';update()}
+});
+function show(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function hide(d){try{d.close()}catch(e){d.removeAttribute('open')}}
+
+/* get matched wizard */
+$('mGrade').innerHTML+=GR.map(g=>`<option value="${g}">${g}th grade</option>`).join('');
+$('mArea').innerHTML+=FILTERS[1].opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+const chosen=new Set(),extra=[];
+$('tiles').innerHTML=TILES.map((t,i)=>`<button type="button" class="tile" style="background:${t.c}" data-i="${i}" aria-pressed="false"><span class="ck"></span><b>${esc(t.l)}</b><small>${esc(t.s)}</small></button>`).join('');
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const q=TILES[b.dataset.i].q;chosen.has(q)?chosen.delete(q):chosen.add(q);b.setAttribute('aria-pressed',chosen.has(q))});
+function addExtra(){
+  const miss=[];
+  for(const p of $('mAdd').value.split(',').map(s=>s.trim()).filter(Boolean)){const r=interpret(p);if(r.cats.length){if(!extra.includes(p))extra.push(p)}else miss.push(p)}
+  $('mAdd').value=miss.join(', ');$('mMiss').textContent=miss.length?`Didn't recognize “${miss.join('”, “')}”. Try a word like biology, film or debate.`:'';
+  $('mine').innerHTML=extra.map((w,i)=>`<button class="chip" data-i="${i}">${esc(w)} → ${esc(interpret(w).cats.map(c=>INTS[c]).join(', '))} <i>×</i></button>`).join('');
+}
+$('mAddB').addEventListener('click',addExtra);
+$('mAdd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addExtra()}});
+$('mine').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){extra.splice(+c.dataset.i,1);$('mAdd').value='';addExtra()}});
+function openMatch(){
+  $('mGrade').value=[...S.grade][0]||'';$('mArea').value=[...S.area][0]||'';show($('match'));
+}
+$('match').addEventListener('click',e=>{if(e.target===$('match')||e.target.closest('[data-close]'))hide($('match'))});
+$('mGo').addEventListener('click',()=>{
+  if($('mAdd').value.trim())addExtra();
+  S.grade.clear();S.area.clear();S.int.clear();
+  if($('mGrade').value)S.grade.add($('mGrade').value);
+  if($('mArea').value)S.area.add($('mArea').value);
+  interpret([...chosen,...extra].join(', ')).cats.forEach(c=>S.int.add(c));
+  savedOnly=false;navState();shown=20;hide($('match'));update();
+  $('search').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+['navMatch','heroMatch'].forEach(id=>$(id).addEventListener('click',openMatch));
+
+/* nav */
+function navState(){$('navSaved').setAttribute('aria-current',savedOnly);$('navSearch').setAttribute('aria-current',!savedOnly)}
+$('navSaved').addEventListener('click',()=>{savedOnly=true;navState();update();$('search').scrollIntoView()});
+$('navSearch').addEventListener('click',()=>{savedOnly=false;navState();update();$('search').scrollIntoView()});
+$('navHow').addEventListener('click',()=>$('how').scrollIntoView());
+$('navAbout').addEventListener('click',()=>$('about').scrollIntoView());
+
+/* hero stats */
+const live=D.filter(x=>!x.w.past);
+$('stN').textContent=live.length;
+$('stReg').textContent=`${new Set(live.map(x=>x.held).filter(h=>h!=='online'&&h!=='various')).size} regions + statewide`;
+$('stFree').textContent=live.filter(x=>x.c==='free'||x.c==='paid').length;
+$('stSoon').textContent=live.filter(x=>x.w.conf?x.w.days<=60:!x.w.roll&&x.w.k-today<=60*864e5).length;
+
+persist();update();
+
+/* login preview (design only: values are never stored or sent) */
+$('upGrade').innerHTML+=GR.map(g=>`<option value="${g}">${g}th grade</option>`).join('');
+$('upArea').innerHTML+=FILTERS[1].opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+function setTab(up){$('tabIn').setAttribute('aria-selected',!up);$('tabUp').setAttribute('aria-selected',up);$('fIn').hidden=up;$('fUp').hidden=!up;document.querySelectorAll('.lmsg').forEach(m=>m.textContent='')}
+$('tabIn').addEventListener('click',()=>setTab(false));$('tabUp').addEventListener('click',()=>setTab(true));
+document.querySelectorAll('[data-tab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.tab==='up')}));
+document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=$(b.dataset.eye),s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show';b.setAttribute('aria-label',s?'Hide password':'Show password')}));
+['fIn','fUp'].forEach(id=>$(id).addEventListener('submit',e=>{e.preventDefault();
+  const f=$(id);f.querySelectorAll('input[type=password],input[type=email],input[type=text]').forEach(i=>i.value='');
+  f.querySelector('.lmsg').textContent='Accounts are coming soon. This is a preview, so nothing was saved. You can keep using Opplist as a guest.'}));
+document.querySelectorAll('[data-fake]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('fIn').querySelector('.lmsg').textContent='Password reset will be available once accounts launch.'}));
+function route(){const login=location.hash==='#login';$('loginView').hidden=!login;$('main').hidden=login;document.querySelector('.about').hidden=login;
+  $('navLogin').setAttribute('aria-current',login);
+  if(login){$('navSearch').setAttribute('aria-current','false');$('navSaved').setAttribute('aria-current','false')}else navState();if(login){window.scrollTo(0,0);setTimeout(()=>$('inEmail').focus(),50)}}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash='';route();window.scrollTo(0,0)}));
+['navSearch','navSaved','navHow','navAbout','navMatch'].forEach(id=>$(id).addEventListener('click',()=>{if(location.hash==='#login'){history.replaceState(null,'',' ');route()}},true));
+route();
+}
+</script>
+</body>
+</html>
