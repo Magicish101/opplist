@@ -403,6 +403,35 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 .cvnote{font-size:13px;color:var(--mute);margin-top:8px}
 .srcTag.former{color:#8430ce;border-color:#c58af9}.srcTag.news{color:#b06000;border-color:#f9ab00}.srcTag.consultant{border-style:dashed}
 .opt.anyopt{font-weight:600;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:2px}
+.pview{background:#f8fafd;padding-block:22px 56px;min-height:70vh}
+.pview h1{font-size:28px;margin:0 0 6px}
+.beta{font:700 12px Arial,sans-serif;background:#e8f0fe;color:#1967d2;border-radius:10px;padding:3px 8px;vertical-align:middle;letter-spacing:.3px}
+.lform textarea,.lform input[type=date],.lform input[type=url]{width:100%;font:16px Arial,sans-serif;border:1px solid #c4c7c5;border-radius:4px;padding:10px 12px;min-height:44px;background:#fff}
+.lform textarea{resize:vertical;line-height:1.45}
+.lform textarea:focus,.lform input[type=date]:focus,.lform input[type=url]:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 2px #d2e3fc}
+.pints{display:flex;flex-wrap:wrap;gap:6px}
+.pints label{display:inline-flex;align-items:center;gap:6px;border:1px solid #c4c7c5;border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer;background:#fff}
+.pints label:has(input:checked){background:#e8f0fe;border-color:#1a73e8;color:#1967d2}
+.pints input{accent-color:#1a73e8}
+.pchk{font-size:14px;min-height:44px}.pok{align-items:flex-start;line-height:1.45;margin-top:10px}.pok input{margin-top:3px}
+.opt-l{font-weight:400;color:var(--mute)}
+.psteps{padding-left:20px;display:grid;gap:8px}
+.sub{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:10px;background:#fff}
+.sub h3{font-size:16px;margin:0 0 4px}.sub p{margin:2px 0;font-size:14px}
+.sub .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.st{display:inline-block;font:700 12px Arial,sans-serif;border-radius:10px;padding:3px 9px}
+.st.pending{background:#fef7e0;color:#8a5a00}.st.approved{background:#e6f4ea;color:#137333}.st.rejected{background:#fce8e6;color:#b3261e}
+.adtabs{display:flex;gap:8px;margin:16px 0}
+.adtabs button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}
+.adtabs button[aria-selected=true]{background:#e8f0fe;border-color:#1a73e8;color:#1967d2}
+.pill.p-comm{background:#f3e8fd;color:#7b1fa2;border-color:#e1c4f5}
+.commnote{background:#f3e8fd;border-radius:4px;padding:10px 12px;font-size:14px}
+.sub .okb{background:#137333;color:#fff;border:0;border-radius:4px;padding:8px 14px;font-weight:700;cursor:pointer}
+.sub .nob{background:#fff;color:#b3261e;border:1px solid #f4c7c3;border-radius:4px;padding:8px 14px;font-weight:700;cursor:pointer}
+.lside .psteps{list-style:decimal;padding-left:22px;margin:0 0 6px;gap:10px}
+.lside .psteps li{padding-left:4px}.lside .psteps li::before,.lside .psteps li::after{content:none}
+#fPost{padding-top:0}
+.lside h2+ol{margin-top:12px}
 </style>
 </head>
 <body>
@@ -413,6 +442,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
   <button class="nl" id="navSaved">Saved<span class="badge" id="savedN" hidden>0</span></button>
   <button class="nl hide-s" id="navHow">How it works</button>
   <button class="nl hide-s" id="navAbout">About</button>
+  <a class="nl hide-s" href="#post" id="navPost">Add opportunity</a>
   <a class="nl signin" href="#login" id="navLogin">Sign in</a>
   <button class="cta" id="navMatch">Get matched</button>
 </div></nav>
@@ -540,6 +570,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
           <p class="lsm">Add your saved programs' deadlines to Google Calendar, Apple Calendar or Outlook. Each one comes with reminders two weeks and two days before it closes.</p>
           <button type="button" class="ghost lbtn" data-cal>Download calendar reminders</button>
           <p class="lmsg" id="aCalMsg" role="status"></p>
+          <p id="aAdmin" hidden><a class="ghost lbtn" href="#admin">Review submitted opportunities</a></p>
           <h2 class="lh2">Account</h2>
           <button type="button" class="ghost lbtn" data-signout>Sign out</button>
           <button type="button" class="ldel" id="aDel">Delete my account</button>
@@ -558,6 +589,76 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
     </div>
   </div>
 </main>
+<main id="postView" class="pview" hidden>
+  <div class="in">
+    <p class="crumb"><a href="#top" data-home>Home</a> <span aria-hidden="true">›</span> Add an opportunity</p>
+    <div class="lgrid">
+      <section class="lcard" aria-labelledby="pTitle">
+        <div class="lform">
+          <h1 id="pTitle">Add your opportunity <span class="beta">Beta</span></h1>
+          <p class="lsub">Run a program, internship, competition or volunteer role for students in grades 6–12? Share it here. Every post is reviewed before it appears on Opplist.</p>
+          <div class="preview" id="pState" role="status" hidden></div>
+        </div>
+        <form id="fPost" class="lform" novalidate hidden>
+          <label class="lf" for="sN">Opportunity name</label>
+          <input id="sN" type="text" maxlength="100" placeholder="e.g. Summer Coding Internship">
+          <label class="lf" for="sO">Organization</label>
+          <input id="sO" type="text" maxlength="100" placeholder="e.g. Mission Science Center">
+          <div class="l2"><div><label class="lf" for="sT">Type</label><select id="sT"><option value="">Choose…</option></select></div>
+            <div><label class="lf" for="sC">Cost to students</label><select id="sC"><option value="">Choose…</option></select></div></div>
+          <fieldset class="lbirth"><legend class="lf">Topics (pick up to 3)</legend><div class="pints" id="sI"></div></fieldset>
+          <div class="l2"><div><label class="lf" for="sG1">Lowest grade</label><select id="sG1"></select></div>
+            <div><label class="lf" for="sG2">Highest grade</label><select id="sG2"></select></div></div>
+          <div class="l2"><div><label class="lf" for="sH">Where it happens</label><select id="sH"><option value="">Choose…</option></select></div>
+            <div><label class="lf" for="sE">Who can apply</label><select id="sE"></select></div></div>
+          <label class="lf" for="sD">Application deadline</label>
+          <div class="l2"><input id="sD" type="date"><label class="opt pchk"><input type="checkbox" id="sRoll"> Rolling / no set deadline</label></div>
+          <label class="lf" for="sDesc">Short description</label>
+          <textarea id="sDesc" rows="4" maxlength="500" placeholder="What will students do? Dates, hours, location, pay or stipend…"></textarea>
+          <p class="lsm"><span id="sDescN">0</span>/500 characters (at least 40)</p>
+          <label class="lf" for="sEl">Eligibility and requirements <span class="opt-l">(optional)</span></label>
+          <textarea id="sEl" rows="3" maxlength="300" placeholder="Age limits, required classes, materials to submit…"></textarea>
+          <label class="lf" for="sU">Link to apply or learn more</label>
+          <input id="sU" type="url" maxlength="300" placeholder="https://">
+          <p class="lsm">Students apply on your site. Opplist never collects applications or student information for you.</p>
+          <label class="lf" for="sLv">How selective is it?</label>
+          <select id="sLv"><option value="">Choose…</option><option value="1">Open to everyone who's eligible</option><option value="3">We review applications</option><option value="4">Very competitive (few spots)</option></select>
+          <label class="opt pchk pok"><input type="checkbox" id="sOk"> I confirm this is a real opportunity, the details are accurate, and it doesn't ask students for payment to apply or for sensitive information like Social Security or bank numbers.</label>
+          <button class="cta lbtn" type="submit">Submit for review</button>
+          <p class="lmsg" role="status"></p>
+        </form>
+        <div class="lform" id="pMine" hidden>
+          <h2 class="lh2">Your submissions</h2>
+          <div id="pMineList"></div>
+        </div>
+      </section>
+      <aside class="lside">
+        <h2>How it works</h2>
+        <ol class="psteps">
+          <li><b>Submit.</b> Fill in the form. It takes about five minutes.</li>
+          <li><b>We review it.</b> We check that it's real, safe and right for students. You can see the status here.</li>
+          <li><b>It goes live.</b> Approved posts appear in the directory with a "Submitted by the organizer" label.</li>
+        </ol>
+        <h2>What we accept</h2>
+        <ul>
+          <li>Programs, internships, jobs, competitions, classes and volunteer roles for students in grades 6–12</li>
+          <li>Open to students in California, in person or online</li>
+          <li>A real organization or school club with a working application link</li>
+        </ul>
+        <p class="lnote">We don't accept posts that charge students to apply, ask for sensitive personal information, or look like ads or scams. We may edit or remove any post.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+<main id="adminView" class="pview" hidden>
+  <div class="in">
+    <p class="crumb"><a href="#top" data-home>Home</a> <span aria-hidden="true">›</span> Review submissions</p>
+    <h1>Review submitted opportunities</h1>
+    <p class="preview" id="adState" role="status" hidden></p>
+    <div class="adtabs" id="adTabs" role="tablist"></div>
+    <div id="adList"></div>
+  </div>
+</main>
 
 <section class="about" id="about"><div class="in">
   <h2>About this directory</h2>
@@ -569,7 +670,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 <footer><div class="in">
   <div class="fcols">
     <div><b class="fl">Opplist</b><p>Student Opportunity Directory<br>Serving students across California: the Bay Area, Sacramento & Central Valley, Central Coast, Los Angeles & Orange County, Inland Empire and San Diego.</p></div>
-    <div><b>Directory</b><ul><li><a href="#search">Search opportunities</a></li><li><a href="#types">Browse by type</a></li><li><a href="#how">How it works</a></li></ul></div>
+    <div><b>Directory</b><ul><li><a href="#search">Search opportunities</a></li><li><a href="#types">Browse by type</a></li><li><a href="#how">How it works</a></li><li><a href="#post">Add your opportunity</a></li></ul></div>
     <div><b>Using this site</b><ul><li>Sign in to sync saved programs</li><li>Listings last checked December 3, 2026</li><li>Confirm all details on official sites</li></ul></div>
   </div>
   <p class="legal">© 2026 Opplist. Independent student project. Program names belong to their respective organizations. Information is provided as-is for general guidance and may change without notice.</p>
@@ -939,7 +1040,7 @@ const pin='<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0
 function card(x){
   return `<article class="card"><div class="mono" style="--c:${TCOL[x.t]}" aria-hidden="true">${svg(x.t)}</div>
   <div><p class="org">${esc(x.o)}</p><h3><button data-open="${x.id}">${esc(x.n)}</button></h3><p class="sn">${esc(x.desc)}</p>
-   <div class="meta"><span class="loc">${pin}${esc(AREAS[x.held])}</span>${datePill(x)}<span class="pill p-type">${esc(TYPES[x.t])}</span><span class="pill p-${x.c}">${esc(COSTL[x.c])}</span><span class="lvl l${x.h[0]}" title="Difficulty ${x.h[0]} of 5">${bars(x.h[0])}${LV[x.h[0]]}</span>${x.elig.includes('any')?'':`<span class="pill p-check">${esc(eligName(x))} students only</span>`}</div></div>
+   <div class="meta"><span class="loc">${pin}${esc(AREAS[x.held])}</span>${datePill(x)}${x.community?'<span class="pill p-comm">Submitted by the organizer</span>':''}<span class="pill p-type">${esc(TYPES[x.t])}</span><span class="pill p-${x.c}">${esc(COSTL[x.c])}</span><span class="lvl l${x.h[0]}" title="Difficulty ${x.h[0]} of 5">${bars(x.h[0])}${LV[x.h[0]]}</span>${x.elig.includes('any')?'':`<span class="pill p-check">${esc(eligName(x))} students only</span>`}</div></div>
   <div class="acts"><button class="save" data-save="${x.id}" aria-pressed="${saved.has(x.n)}" aria-label="${saved.has(x.n)?'Unsave':'Save'} ${esc(x.n)}">${heart}</button><button class="view" data-open="${x.id}">View opportunity</button></div></article>`;
 }
 function sortFn(a,b){const s=$('sort').value;
@@ -976,6 +1077,7 @@ function openDet(x){
       <div class="fact"><dt>Where</dt><dd>${esc(AREAS[x.held])} · ${esc(TYPES[x.t])}</dd></div>
     </dl>
     ${why.length?`<p class="why">Matches your interests: ${esc(why.join(', '))}</p>`:''}
+    ${x.community?'<p class="commnote"><b>Submitted by the organizer.</b> Opplist reviewed this post but can\'t verify every detail. Never pay to apply or share sensitive information like your Social Security or bank numbers.</p>':''}
     <h3>About</h3><p>${esc(x.desc)}</p>
     <h3>Eligibility & details</h3><p>${esc(x.e)}</p>
     <h3>How hard to get in</h3>
@@ -987,7 +1089,7 @@ function openDet(x){
     <p>${esc(c.t)}</p>
     <ul class="cvsrc">${c.s.map(k=>{const[kd,l,u]=CVSRC[k];return`<li><span class="srcTag ${kd}">${CVK[kd]}</span> <a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`}).join('')}</ul>
     <p class="cvnote">These notes describe how admissions offices talk about this kind of program. They aren't ratings. Colleges care most about what you actually did and learned.</p>`})()}
-    <div class="dlinks"><a class="view" href="${esc(x.u)}" target="_blank" rel="noopener">Official site →</a>${x.p?`<a class="ghost" href="${esc(x.p.u)}" target="_blank" rel="noopener">${esc(x.p.l)} →</a>`:''}<button class="ghost" data-save="${x.id}" id="detSave">${saved.has(x.n)?'♥ Saved':'♡ Save'}</button></div>
+    <div class="dlinks"><a class="view" href="${esc(x.u)}" target="_blank" rel="noopener ugc">${x.community?'Apply on their site →':'Official site →'}</a>${x.p?`<a class="ghost" href="${esc(x.p.u)}" target="_blank" rel="noopener">${esc(x.p.l)} →</a>`:''}<button class="ghost" data-save="${x.id}" id="detSave">${saved.has(x.n)?'♥ Saved':'♡ Save'}</button></div>
   </div>`;
   show($('det'));
 }
@@ -1036,11 +1138,12 @@ $('navHow').addEventListener('click',()=>$('how').scrollIntoView());
 $('navAbout').addEventListener('click',()=>$('about').scrollIntoView());
 
 /* hero stats */
-const live=D.filter(x=>!x.w.past);
+function stats(){const live=D.filter(x=>!x.w.past);
 $('stN').textContent=live.length;
 $('stReg').textContent=`${new Set(live.map(x=>x.held).filter(h=>h!=='online'&&h!=='various')).size} regions + statewide`;
 $('stFree').textContent=live.filter(x=>x.c==='free'||x.c==='paid').length;
-$('stSoon').textContent=live.filter(x=>x.w.conf?x.w.days<=60:!x.w.roll&&x.w.k-today<=60*864e5).length;
+$('stSoon').textContent=live.filter(x=>x.w.conf?x.w.days<=60:!x.w.roll&&x.w.k-today<=60*864e5).length;}
+stats();
 
 persist();update();
 
@@ -1149,18 +1252,97 @@ function calText(r){if(!r.n)return'None of your saved programs has a confirmed u
   return`Downloaded ${r.n} deadline${r.n>1?'s':''}. Open the file to add ${r.n>1?'them':'it'} to your calendar.`+(r.skip?` ${r.skip} saved program${r.skip>1?'s don\'t':' doesn\'t'} have a confirmed date yet, so ${r.skip>1?'they weren\'t':'it wasn\'t'} included.`:'')}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cal]');if(!c)return;e.preventDefault();
   const t=calText(calendar());if(c.closest('#fAcct'))$('aCalMsg').textContent=t;else{$('rc').textContent=t}});
-function route(){const login=location.hash==='#login';$('loginView').hidden=!login;$('main').hidden=login;document.querySelector('.about').hidden=login;
-  $('navLogin').setAttribute('aria-current',login);
-  if(login){$('navSearch').setAttribute('aria-current','false');$('navSaved').setAttribute('aria-current','false')}else navState();if(login){window.scrollTo(0,0);if(user&&prof)showAccount();else if(user)lView('prof');else if($('fIn').hidden&&$('fUp').hidden)lView('in');setTimeout(()=>{const f=document.querySelector('#loginView form:not([hidden]) input');if(f)f.focus()},50)}}
+/* add your opportunity (beta) */
+const fmtD=s=>parse(s).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+function fromSub(s){return{n:s.n,o:s.o,t:s.t,i:s.i||[],g:[+s.g1,+s.g2],c:s.c,held:s.held,elig:[s.elig||'any'],
+  d:s.date?{date:s.date}:{rolling:true},dn:s.date?'Due '+fmtD(s.date):'Rolling / no set deadline',desc:s.desc,
+  e:s.e||'See the application link for full details.',u:s.u,h:[+s.lv||3,'guess','Estimated by the organizer.',''],community:true,sid:s.id}}
+window.OPPCOMM=list=>{let n=0;for(const s of list){if(D.some(x=>x.sid===s.id||x.n===s.n))continue;
+  const x=fromSub(s);x.id=D.length;x.w=when(x);x.txt=(x.n+' '+x.o+' '+x.desc+' '+x.e).toLowerCase();D.push(x);n++}
+  if(n){stats();update()}};
+$('sT').innerHTML+=Object.entries(TYPES).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('sC').innerHTML+=Object.entries(COSTL).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('sI').innerHTML=Object.entries(INTS).map(([v,l])=>`<label><input type="checkbox" value="${v}">${esc(l)}</label>`).join('');
+['sG1','sG2'].forEach((id,j)=>$(id).innerHTML=GR.map(g=>`<option value="${g}"${(j?g===12:g===9)?' selected':''}>${g}th grade</option>`).join(''));
+$('sH').innerHTML+=REGIONS.concat([['online','Online'],['various','Multiple locations']]).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('sE').innerHTML=`<option value="any">Any student in California</option>`+REGIONS.map(([v,l])=>`<option value="${v}">Only ${esc(l)}</option>`).join('');
+$('sI').addEventListener('change',e=>{const c=$('sI').querySelectorAll('input:checked');if(c.length>3){e.target.checked=false;msg('fPost','Pick up to 3 topics.',true)}});
+$('sRoll').addEventListener('change',()=>{$('sD').disabled=$('sRoll').checked;if($('sRoll').checked)$('sD').value=''});
+$('sDesc').addEventListener('input',()=>$('sDescN').textContent=$('sDesc').value.length);
+const SL={pending:'Waiting for review',approved:'Live on Opplist',rejected:'Not approved'};
+function subHTML(s,admin){const x=fromSub(s),gr=x.g[0]===x.g[1]?`Grade ${x.g[0]}`:`Grades ${x.g[0]}–${x.g[1]}`;
+  return`<article class="sub" data-sid="${esc(s.id)}"><span class="st ${esc(s.status)}">${SL[s.status]||esc(s.status)}</span>
+  <h3>${esc(s.n)}</h3><p><b>${esc(s.o)}</b> · ${esc(TYPES[s.t]||'')} · ${esc(COSTL[s.c]||'')} · ${gr}</p>
+  ${admin?`<p>${esc(x.dn)} · Held: ${esc(AREAS[s.held]||'')} · Who: ${esc(s.elig==='any'?'Any CA student':AREAS[s.elig]+' only')} · ${esc(LV[x.h[0]])}</p>
+  <p>${esc(s.desc)}</p>${s.e?`<p><i>${esc(s.e)}</i></p>`:''}<p><a href="${esc(s.u)}" target="_blank" rel="noopener ugc">${esc(s.u)}</a></p>
+  <p class="lsm">Topics: ${esc((s.i||[]).map(i=>INTS[i]).join(', '))} · Contact: <span class="adEmail">loading…</span></p>`:''}
+  <div class="acts2">${admin?(s.status!=='approved'?`<button class="okb" data-ad="approved">Approve</button>`:'')+(s.status!=='rejected'?`<button class="nob" data-ad="rejected">${s.status==='approved'?'Take down':'Reject'}</button>`:''):''}
+  <button class="ghost" data-del>Delete</button></div></article>`}
+async function loadMine(){$('pMine').hidden=false;$('pMineList').innerHTML='<p class="lsm">Loading…</p>';
+  try{const l=await api.mine(user.uid);$('pMineList').innerHTML=l.length?l.sort((a,b)=>(b.ms||0)-(a.ms||0)).map(s=>subHTML(s,false)).join(''):'<p class="lsm">Nothing submitted yet.</p>'}
+  catch(e){$('pMineList').innerHTML='<p class="lsm">Couldn\'t load your submissions. '+esc(ferr(e))+'</p>'}}
+function postState(){const st=$('pState'),f=$('fPost');
+  if(!api){st.innerHTML='<b>Posting isn\'t switched on yet.</b> Check back soon.';st.hidden=false;f.hidden=true;$('pMine').hidden=true;return}
+  if(!user||!prof){st.innerHTML='<b>Sign in to add an opportunity.</b> An account lets us contact you about your post and lets you track its status. <a href="#login">Sign in or create a free account</a>';st.hidden=false;f.hidden=true;$('pMine').hidden=true;return}
+  st.hidden=true;f.hidden=false;loadMine()}
+$('fPost').addEventListener('submit',async e=>{e.preventDefault();if(!api||!user)return;
+  const v=id=>$(id).value.trim(),ints=[...$('sI').querySelectorAll('input:checked')].map(i=>i.value);
+  const d={n:v('sN'),o:v('sO'),t:v('sT'),c:v('sC'),i:ints,g1:+v('sG1'),g2:+v('sG2'),held:v('sH'),elig:v('sE'),date:$('sRoll').checked?'':v('sD'),desc:v('sDesc'),e:v('sEl'),u:v('sU'),lv:+v('sLv')};
+  const bad=!d.n?'Please enter the opportunity name.':!d.o?'Please enter the organization.':!d.t?'Please choose a type.':!d.c?'Please choose the cost to students.':
+    !ints.length?'Please pick at least one topic.':d.g1>d.g2?'The lowest grade can\'t be higher than the highest grade.':!d.held?'Please choose where it happens.':
+    (!d.date&&!$('sRoll').checked)?'Please add a deadline or check "Rolling / no set deadline."':(d.date&&parse(d.date)<today)?'The deadline has already passed.':
+    d.desc.length<40?'Please write a description of at least 40 characters.':!/^https:\/\/[^\s.]+\.[^\s]+$/.test(d.u)?'Please enter a full link that starts with https://':
+    !d.lv?'Please choose how selective it is.':!$('sOk').checked?'Please confirm the statement above the button.':'';
+  if(bad)return msg('fPost',bad,true);
+  busy('fPost',true);
+  try{await api.submit(d);$('fPost').reset();$('sD').disabled=false;$('sDescN').textContent='0';
+    ['sG1','sG2'].forEach((id,j)=>$(id).value=j?'12':'9');
+    msg('fPost','Thanks! Your opportunity is waiting for review. You can check its status below.');loadMine()}
+  catch(err){msg('fPost',ferr(err),true)}busy('fPost',false)});
+$('pMineList').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const sid=b.closest('.sub').dataset.sid;
+  if(!confirm('Delete this submission? If it\'s live, it will be removed from Opplist.'))return;try{await api.delSub(sid);loadMine()}catch(err){alert(ferr(err))}});
+/* reviewer page */
+let adFilter='pending',adAll=[];
+async function adminLoad(){const st=$('adState');$('adList').innerHTML='';$('adTabs').innerHTML='';
+  if(!api){st.textContent='Accounts aren\'t switched on.';st.hidden=false;return}
+  if(!user){st.innerHTML='Please <a href="#login">sign in</a> with your reviewer account.';st.hidden=false;return}
+  if(!api.isAdmin()){st.textContent='This page is only for Opplist reviewers.';st.hidden=false;return}
+  st.hidden=true;$('adList').innerHTML='<p class="lsm">Loading…</p>';
+  try{adAll=await api.all();adRender()}catch(e){st.textContent='Couldn\'t load submissions. '+ferr(e);st.hidden=false;$('adList').innerHTML=''}}
+function adRender(){const c=k=>adAll.filter(s=>s.status===k).length;
+  $('adTabs').innerHTML=['pending','approved','rejected'].map(k=>`<button role="tab" data-f="${k}" aria-selected="${adFilter===k}">${k[0].toUpperCase()+k.slice(1)} (${c(k)})</button>`).join('');
+  const l=adAll.filter(s=>s.status===adFilter).sort((a,b)=>(b.ms||0)-(a.ms||0));
+  $('adList').innerHTML=l.length?l.map(s=>subHTML(s,true)).join(''):'<p class="lsm">Nothing here.</p>';
+  $('adList').querySelectorAll('.sub').forEach(async el=>{const m=el.querySelector('.adEmail');try{m.textContent=(await api.contact(el.dataset.sid))||'not available'}catch(e){m.textContent='not available'}})}
+$('adTabs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){adFilter=b.dataset.f;adRender()}});
+$('adList').addEventListener('click',async e=>{const el=e.target.closest('.sub');if(!el)return;const sid=el.dataset.sid;
+  const a=e.target.closest('[data-ad]'),del=e.target.closest('[data-del]');
+  try{if(a){await api.setStatus(sid,a.dataset.ad);const s=adAll.find(s=>s.id===sid);s.status=a.dataset.ad;
+      if(a.dataset.ad==='approved')OPPCOMM([s]);else{const i=D.findIndex(x=>x.sid===sid);if(i>=0){D.splice(i,1);D.forEach((x,j)=>x.id=j);stats();update()}}adRender()}
+    else if(del&&confirm('Delete this submission permanently?')){await api.delSub(sid);adAll=adAll.filter(s=>s.id!==sid);
+      const i=D.findIndex(x=>x.sid===sid);if(i>=0){D.splice(i,1);D.forEach((x,j)=>x.id=j);stats();update()}adRender()}}
+  catch(err){alert(ferr(err))}});
+{const ou=OPP.onUser;OPP.onUser=async(u,d)=>{await ou(u,d);$('aAdmin').hidden=!(api&&u&&api.isAdmin());
+  if(location.hash==='#post')postState();if(location.hash==='#admin')adminLoad()}}
+
+const VIEWS={'#login':'loginView','#post':'postView','#admin':'adminView'};
+function route(){const v=VIEWS[location.hash]||null,login=v==='loginView';
+  ['loginView','postView','adminView'].forEach(id=>$(id).hidden=id!==v);$('main').hidden=!!v;document.querySelector('.about').hidden=!!v;
+  $('navLogin').setAttribute('aria-current',login);$('navPost').setAttribute('aria-current',v==='postView');
+  if(v){$('navSearch').setAttribute('aria-current','false');$('navSaved').setAttribute('aria-current','false');window.scrollTo(0,0)}else navState();
+  if(v==='postView')postState();
+  if(v==='adminView')adminLoad();
+  if(login){if(user&&prof)showAccount();else if(user)lView('prof');else if($('fIn').hidden&&$('fUp').hidden)lView('in');setTimeout(()=>{const f=document.querySelector('#loginView form:not([hidden]) input');if(f)f.focus()},50)}}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash='';route();window.scrollTo(0,0)}));
-['navSearch','navSaved','navHow','navAbout','navMatch'].forEach(id=>$(id).addEventListener('click',()=>{if(location.hash==='#login'){history.replaceState(null,'',' ');route()}},true));
+['navSearch','navSaved','navHow','navAbout','navMatch'].forEach(id=>$(id).addEventListener('click',()=>{if(VIEWS[location.hash]){history.replaceState(null,'',' ');route()}},true));
 route();
 }
 </script>
 <script type="module">
 /* Firebase setup: paste your web app config between the braces in FIREBASE_CONFIG. */
 const FIREBASE_CONFIG={"apiKey": "AIzaSyC6M2uGVJVY2v2Uc0hy3TOTtrr6J-pDSsY", "authDomain": "opplist.firebaseapp.com", "projectId": "opplist", "storageBucket": "opplist.firebasestorage.app", "messagingSenderId": "900369306415", "appId": "1:900369306415:web:5d0f3887110767abfec7da"};
+const ADMINS=[];
 const OPP=window.OPP;
 if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
   try{
@@ -1168,6 +1350,7 @@ if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
     const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
     const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
     const ref=uid=>F.doc(db,'users',uid);
+    const subs=s=>s.docs.map(d=>{const v=d.data();return{...v,id:d.id,ms:v.created&&v.created.toMillis?v.created.toMillis():0}});
     OPP.ready({
       google:()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()),
       signIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
@@ -1175,8 +1358,17 @@ if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
       reset:e=>A.sendPasswordResetEmail(auth,e),
       signOut:()=>A.signOut(auth),
       save:(uid,d)=>F.setDoc(ref(uid),{...d,updated:F.serverTimestamp()},{merge:true}),
-      remove:async uid=>{await F.deleteDoc(ref(uid));await A.deleteUser(auth.currentUser)}
+      remove:async uid=>{await F.deleteDoc(ref(uid));await A.deleteUser(auth.currentUser)},
+      isAdmin:()=>!!auth.currentUser&&ADMINS.includes((auth.currentUser.email||'').toLowerCase()),
+      submit:async d=>{const r=F.doc(F.collection(db,'submissions')),b=F.writeBatch(db),uid=auth.currentUser.uid;
+        b.set(r,{...d,uid,status:'pending',created:F.serverTimestamp()});b.set(F.doc(db,'submissionContacts',r.id),{uid,email:auth.currentUser.email||''});await b.commit();return r.id},
+      mine:async uid=>subs(await F.getDocs(F.query(F.collection(db,'submissions'),F.where('uid','==',uid)))),
+      all:async()=>subs(await F.getDocs(F.collection(db,'submissions'))),
+      contact:async id=>{const s=await F.getDoc(F.doc(db,'submissionContacts',id));return s.exists()?s.data().email:''},
+      setStatus:(id,st)=>F.updateDoc(F.doc(db,'submissions',id),{status:st,reviewed:F.serverTimestamp()}),
+      delSub:async id=>{await F.deleteDoc(F.doc(db,'submissions',id));try{await F.deleteDoc(F.doc(db,'submissionContacts',id))}catch(e){}}
     });
+    F.getDocs(F.query(F.collection(db,'submissions'),F.where('status','==','approved'))).then(s=>window.OPPCOMM&&OPPCOMM(subs(s))).catch(e=>console.warn('community posts',e));
     A.onAuthStateChanged(auth,async u=>{let d=null;
       if(u){try{const s=await F.getDoc(ref(u.uid));d=s.exists()?s.data():null}catch(e){}}
       OPP.onUser(u,d)});
