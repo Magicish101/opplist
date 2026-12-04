@@ -432,6 +432,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 .lside .psteps li{padding-left:4px}.lside .psteps li::before,.lside .psteps li::after{content:none}
 #fPost{padding-top:0}
 .lside h2+ol{margin-top:12px}
+.lh2.pfirst{border-top:0;padding-top:0;margin-top:4px}
 </style>
 </head>
 <body>
@@ -600,6 +601,12 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
           <div class="preview" id="pState" role="status" hidden></div>
         </div>
         <form id="fPost" class="lform" novalidate hidden>
+          <h2 class="lh2 pfirst">About you</h2>
+          <label class="lf" for="sPN">Your full name</label>
+          <input id="sPN" type="text" maxlength="80" autocomplete="name" placeholder="First and last name">
+          <p class="lsm">Only Opplist reviewers see this. It isn't shown on your post.</p>
+          <label class="opt pchk pok"><input type="checkbox" id="sAdult"> I am 18 or older and allowed to post this opportunity for my organization.</label>
+          <h2 class="lh2">About the opportunity</h2>
           <label class="lf" for="sN">Opportunity name</label>
           <input id="sN" type="text" maxlength="100" placeholder="e.g. Summer Coding Internship">
           <label class="lf" for="sO">Organization</label>
@@ -1275,7 +1282,7 @@ function subHTML(s,admin){const x=fromSub(s),gr=x.g[0]===x.g[1]?`Grade ${x.g[0]}
   <h3>${esc(s.n)}</h3><p><b>${esc(s.o)}</b> · ${esc(TYPES[s.t]||'')} · ${esc(COSTL[s.c]||'')} · ${gr}</p>
   ${admin?`<p>${esc(x.dn)} · Held: ${esc(AREAS[s.held]||'')} · Who: ${esc(s.elig==='any'?'Any CA student':AREAS[s.elig]+' only')} · ${esc(LV[x.h[0]])}</p>
   <p>${esc(s.desc)}</p>${s.e?`<p><i>${esc(s.e)}</i></p>`:''}<p><a href="${esc(s.u)}" target="_blank" rel="noopener ugc">${esc(s.u)}</a></p>
-  <p class="lsm">Topics: ${esc((s.i||[]).map(i=>INTS[i]).join(', '))} · Contact: <span class="adEmail">loading…</span></p>`:''}
+  <p class="lsm">Topics: ${esc((s.i||[]).map(i=>INTS[i]).join(', '))} · Posted by: <span class="adEmail">loading…</span></p>`:''}
   <div class="acts2">${admin?(s.status!=='approved'?`<button class="okb" data-ad="approved">Approve</button>`:'')+(s.status!=='rejected'?`<button class="nob" data-ad="rejected">${s.status==='approved'?'Take down':'Reject'}</button>`:''):''}
   <button class="ghost" data-del>Delete</button></div></article>`}
 async function loadMine(){$('pMine').hidden=false;$('pMineList').innerHTML='<p class="lsm">Loading…</p>';
@@ -1288,14 +1295,15 @@ function postState(){const st=$('pState'),f=$('fPost');
 $('fPost').addEventListener('submit',async e=>{e.preventDefault();if(!api||!user)return;
   const v=id=>$(id).value.trim(),ints=[...$('sI').querySelectorAll('input:checked')].map(i=>i.value);
   const d={n:v('sN'),o:v('sO'),t:v('sT'),c:v('sC'),i:ints,g1:+v('sG1'),g2:+v('sG2'),held:v('sH'),elig:v('sE'),date:$('sRoll').checked?'':v('sD'),desc:v('sDesc'),e:v('sEl'),u:v('sU'),lv:+v('sLv')};
-  const bad=!d.n?'Please enter the opportunity name.':!d.o?'Please enter the organization.':!d.t?'Please choose a type.':!d.c?'Please choose the cost to students.':
+  const pn=v('sPN');
+  const bad=pn.length<3||!/\s/.test(pn)?'Please enter your full name (first and last).':!$('sAdult').checked?'You must be 18 or older to post an opportunity.':!d.n?'Please enter the opportunity name.':!d.o?'Please enter the organization.':!d.t?'Please choose a type.':!d.c?'Please choose the cost to students.':
     !ints.length?'Please pick at least one topic.':d.g1>d.g2?'The lowest grade can\'t be higher than the highest grade.':!d.held?'Please choose where it happens.':
     (!d.date&&!$('sRoll').checked)?'Please add a deadline or check "Rolling / no set deadline."':(d.date&&parse(d.date)<today)?'The deadline has already passed.':
     d.desc.length<40?'Please write a description of at least 40 characters.':!/^https:\/\/[^\s.]+\.[^\s]+$/.test(d.u)?'Please enter a full link that starts with https://':
     !d.lv?'Please choose how selective it is.':!$('sOk').checked?'Please confirm the statement above the button.':'';
   if(bad)return msg('fPost',bad,true);
   busy('fPost',true);
-  try{await api.submit(d);$('fPost').reset();$('sD').disabled=false;$('sDescN').textContent='0';
+  try{await api.submit(d,{name:pn,adult:true});$('fPost').reset();$('sD').disabled=false;$('sDescN').textContent='0';
     ['sG1','sG2'].forEach((id,j)=>$(id).value=j?'12':'9');
     msg('fPost','Thanks! Your opportunity is waiting for review. You can check its status below.');loadMine()}
   catch(err){msg('fPost',ferr(err),true)}busy('fPost',false)});
@@ -1313,7 +1321,7 @@ function adRender(){const c=k=>adAll.filter(s=>s.status===k).length;
   $('adTabs').innerHTML=['pending','approved','rejected'].map(k=>`<button role="tab" data-f="${k}" aria-selected="${adFilter===k}">${k[0].toUpperCase()+k.slice(1)} (${c(k)})</button>`).join('');
   const l=adAll.filter(s=>s.status===adFilter).sort((a,b)=>(b.ms||0)-(a.ms||0));
   $('adList').innerHTML=l.length?l.map(s=>subHTML(s,true)).join(''):'<p class="lsm">Nothing here.</p>';
-  $('adList').querySelectorAll('.sub').forEach(async el=>{const m=el.querySelector('.adEmail');try{m.textContent=(await api.contact(el.dataset.sid))||'not available'}catch(e){m.textContent='not available'}})}
+  $('adList').querySelectorAll('.sub').forEach(async el=>{const m=el.querySelector('.adEmail');try{const c=await api.contact(el.dataset.sid);m.textContent=c?[c.name,c.email].filter(Boolean).join(' · ')+(c.adult?' · confirmed 18+':''):'not available'}catch(e){m.textContent='not available'}})}
 $('adTabs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){adFilter=b.dataset.f;adRender()}});
 $('adList').addEventListener('click',async e=>{const el=e.target.closest('.sub');if(!el)return;const sid=el.dataset.sid;
   const a=e.target.closest('[data-ad]'),del=e.target.closest('[data-del]');
@@ -1360,11 +1368,11 @@ if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
       save:(uid,d)=>F.setDoc(ref(uid),{...d,updated:F.serverTimestamp()},{merge:true}),
       remove:async uid=>{await F.deleteDoc(ref(uid));await A.deleteUser(auth.currentUser)},
       isAdmin:()=>!!auth.currentUser&&ADMINS.includes((auth.currentUser.email||'').toLowerCase()),
-      submit:async d=>{const r=F.doc(F.collection(db,'submissions')),b=F.writeBatch(db),uid=auth.currentUser.uid;
-        b.set(r,{...d,uid,status:'pending',created:F.serverTimestamp()});b.set(F.doc(db,'submissionContacts',r.id),{uid,email:auth.currentUser.email||''});await b.commit();return r.id},
+      submit:async(d,who)=>{const r=F.doc(F.collection(db,'submissions')),b=F.writeBatch(db),uid=auth.currentUser.uid;
+        b.set(r,{...d,uid,status:'pending',created:F.serverTimestamp()});b.set(F.doc(db,'submissionContacts',r.id),{uid,email:auth.currentUser.email||'',name:String(who.name).slice(0,80),adult:who.adult===true});await b.commit();return r.id},
       mine:async uid=>subs(await F.getDocs(F.query(F.collection(db,'submissions'),F.where('uid','==',uid)))),
       all:async()=>subs(await F.getDocs(F.collection(db,'submissions'))),
-      contact:async id=>{const s=await F.getDoc(F.doc(db,'submissionContacts',id));return s.exists()?s.data().email:''},
+      contact:async id=>{const s=await F.getDoc(F.doc(db,'submissionContacts',id));return s.exists()?s.data():null},
       setStatus:(id,st)=>F.updateDoc(F.doc(db,'submissions',id),{status:st,reviewed:F.serverTimestamp()}),
       delSub:async id=>{await F.deleteDoc(F.doc(db,'submissions',id));try{await F.deleteDoc(F.doc(db,'submissionContacts',id))}catch(e){}}
     });
