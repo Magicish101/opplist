@@ -396,6 +396,12 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 .ldel{background:none;border:0;color:#b3261e;text-decoration:underline;font-size:14px;justify-self:start;padding:8px 0;cursor:pointer}
 .lmsg.err{color:#b3261e}
 .chip.cal{background:#e8f0fe;border-color:#d2e3fc;color:#1967d2}
+.cvh{font-weight:700;margin-bottom:2px}
+.cvnamed{background:#e6f4ea;border-radius:4px;padding:8px 10px}
+.cvsrc{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px;font-size:14px}
+.cvsrc li{line-height:1.45}
+.cvnote{font-size:13px;color:var(--mute);margin-top:8px}
+.srcTag.former{color:#8430ce;border-color:#c58af9}.srcTag.news{color:#b06000;border-color:#f9ab00}.srcTag.consultant{border-style:dashed}
 </style>
 </head>
 <body>
@@ -722,6 +728,54 @@ const TILES=[
 {l:'Volunteering',s:'help your community',q:'volunteer',c:'#c05a2c'},
 {l:'Teaching',s:'tutoring, mentoring',q:'teaching',c:'#5b6b1f'},
 {l:'Museums',s:'science centers, exhibits',q:'museum',c:'#4a3f8f'}];
+/* How colleges see programs like this: category notes with sources. kind: official | former | news | consultant */
+const CVSRC={
+  mit:['official','MIT Admissions: Summer programs','https://mitadmissions.org/apply/prepare/summer/'],
+  stevens:['official','Stevens Institute of Technology: Is a pre-college program worth it?','https://www.stevens.edu/news/is-a-pre-college-program-worth-it'],
+  wm:['news','Washington Monthly: interviews with former admissions officers on pre-college programs','https://washingtonmonthly.com/?p=103087'],
+  cbs:['news','CBS News: Pricey summer programs won\'t get your kid into a better school','https://www.cbsnews.com/news/pricey-summer-programs-wont-help-get-your-kid-into-college'],
+  ucapp:['official','University of California: Filling out the application','https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-first-year/filling-out-the-application.html'],
+  ucq:['official','University of California counselor guide: Activities & awards','https://admission.universityofcalifornia.edu/counselors/_files/documents/2024-counselor-conference-materials/remediated-pdfs/2024_uc-application-101_ada.pdf'],
+  ucaw:['official','University of California counselor guide: Maximizing the activities & awards section','https://admission.universityofcalifornia.edu/counselors/_files/documents/2023-counselor-conference/pdfs-with-notes/all-in-the-details_maximizing-the-activities-and-awards-section_with-notes.pdf'],
+  stfaq:['official','Stanford Undergraduate Admission: Decision FAQs','https://admission.stanford.edu/faqs/decision.html'],
+  stov:['official','Stanford Undergraduate Admission: Admission overview','https://admission.stanford.edu/apply/overview/'],
+  mcc:['official','Turning the Tide, endorsed by college admissions deans (Harvard Making Caring Common)','https://mcc.gse.harvard.edu/collegeadmissions'],
+  hech:['news','Hechinger Report: 140 admissions deans on work and family responsibilities','https://hechingerreport.org/?p=60804'],
+  dart:['official','Dartmouth Admissions: Family responsibilities and part-time jobs','https://admissions.dartmouth.edu/node/23081'],
+  gic:['former','Former USC admissions officer: Four myths about internships for high schoolers','https://blog.getintocollege.com/blogs/four-myths-about-internships-for-high-schoolers'],
+  ing:['consultant','InGenius Prep (college consultants): How competitions are read','https://ingeniusprep.com/?p=54852']
+};
+const CV={
+  open:{h:'Open-enrollment courses',t:'Programs that accept most students who can pay don\'t carry extra weight by themselves. Admissions readers know they mainly show a family could afford them. They can still help if you use what you learned, for example in an essay or a project you start afterward.',s:['mit','stevens','wm']},
+  selective:{h:'Merit-selective programs',t:'Programs that choose students on merit are read very differently from pay-to-attend ones. Getting in shows strong ability, and the free ones are especially respected. Colleges still care more about what you did there than the name.',s:['mit','cbs']},
+  enrich:{h:'Enrichment and academic programs',t:'Colleges don\'t look for any particular program. On the UC application this goes under "educational preparation programs" or "other coursework," and readers want quality over quantity. It counts most when it shows real curiosity that you follow up on.',s:['ucapp','ucq','stfaq']},
+  research:{h:'Research experience',t:'Real research can show depth and curiosity, especially if you can explain what you did and learned. Colleges don\'t expect high schoolers to have research, so not doing it won\'t hurt you.',s:['gic','stfaq']},
+  work:{h:'Jobs and paid internships',t:'Admissions offices say work counts. Stanford asks about your impact at your job, and many admissions deans have said work and family responsibilities are highly valued. On the UC application it goes under "work experience."',s:['stov','dart','hech']},
+  service:{h:'Volunteering',t:'A large group of admissions deans has said that meaningful, sustained service you actually care about matters more than a long list of short ones. Sticking with it over time, and reflecting on it, is what stands out.',s:['mcc','ucapp']},
+  competition:{h:'Competitions',t:'Awards are part of how the UC reviews applicants, and they go in the "awards or honors" section. Readers tell apart open contests, where anyone can enter, from selective ones that you qualify for. Placing or advancing means more than just taking part.',s:['ucaw','ing']},
+  leadership:{h:'Leadership and civic roles',t:'Stanford looks for sustained commitment and leadership in school and community activities, and UC readers look at what leadership roles you\'ve held. A role where you made decisions or got something done counts more than a title.',s:['stfaq','ucaw']}
+};
+const CVNAMED={
+  'Stanford University Mathematics Camp (SUMaC)':'MIT Admissions names SUMaC on its list of selective summer programs.',
+  'Stanford Institutes of Medicine Summer Research (SIMR)':'MIT Admissions names SIMR on its list of selective summer programs.'
+};
+const CVRES=new Set(['Careers in Science (CiS) internship','Salk Institute Heithoff-Brody High School Scholars','Scripps Research High School Summer Internship (REACH)','City of Hope Roberts Summer Student Academy','CHLA Samuels Family High School Internship (LA-HIP)','UCSF CURE summer research internship','UC Riverside STRIDE Stem Cell Research Program','UCSF High School Intern Program (HIP)','Stanford Institutes of Medicine Summer Research (SIMR)','NASA OSTEM internships','Scripps Research Translational Institute Student Research Internship','Stanford SHTEM Summer Internship','Stanford Young Investigators','UCSB Research Mentorship Program (RMP)','UCSD Advanced Research Experience (ARE)','SDSC Research Experience for High School Students (REHS)','Stanford Genomics Research Internship (GRIPS)','UCSB Summer Research Academies','UC San Diego Research Scholars: Marine Science']);
+function cvOf(x){
+  if(CVRES.has(x.n))return'research';
+  if(x.n==='SF Public Library Youth Advisory Board')return'leadership';
+  if(x.t==='competition')return'competition';
+  if(x.t==='volunteer')return'service';
+  if(x.t==='leadership')return'leadership';
+  if(x.t==='internship')return'work';
+  if(x.t==='summer'||x.t==='class'){
+    if(x.c==='paid')return'work';
+    if(x.h[0]>=4)return'selective';
+    if(x.t==='summer'&&x.c==='fee'&&x.h[0]<=2)return'open';
+    return'enrich';
+  }
+  return'enrich';
+}
+
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -735,6 +789,7 @@ function when(x){
 }
 D.forEach((x,i)=>{x.id=i;x.w=when(x);x.txt=(x.n+' '+x.o+' '+x.desc+' '+x.e).toLowerCase()});
 const LV=['','Open','Approachable','Moderate','Selective','Very selective'];
+const CVK={official:'From a college',former:'Former admissions officer',news:'News report',consultant:'College consultant'};
 const KIND={official:'from the program',secondary:'from blogs & guides',guess:'our estimate'};
 const TCOL={competition:'#a8650f',summer:'#c0362c',internship:'#1d5f8a',volunteer:'#2f7a3e',class:'#6a3d9a',leadership:'#34495e'};
 const ICON={
@@ -905,6 +960,12 @@ function openDet(x){
     <h3>How hard to get in</h3>
     <p><span class="lvl l${lv}">${bars(lv)}${LV[lv]} (${lv}/5)</span> <span class="srcTag ${k}">${KIND[k]}</span></p>
     <p>${esc(basis)}${url?` <a href="${esc(url)}" target="_blank" rel="noopener">Source</a>`:''}</p>
+    ${(()=>{const c=CV[cvOf(x)],nm=CVNAMED[x.n];return`<h3>How colleges see programs like this</h3>
+    <p class="cvh">${esc(c.h)}</p>
+    ${nm?`<p class="cvnamed"><span class="srcTag official">From a college</span> ${esc(nm)} <a href="${esc(CVSRC.mit[2])}" target="_blank" rel="noopener">Source</a></p>`:''}
+    <p>${esc(c.t)}</p>
+    <ul class="cvsrc">${c.s.map(k=>{const[kd,l,u]=CVSRC[k];return`<li><span class="srcTag ${kd}">${CVK[kd]}</span> <a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`}).join('')}</ul>
+    <p class="cvnote">These notes describe how admissions offices talk about this kind of program. They aren't ratings. Colleges care most about what you actually did and learned.</p>`})()}
     <div class="dlinks"><a class="view" href="${esc(x.u)}" target="_blank" rel="noopener">Official site →</a>${x.p?`<a class="ghost" href="${esc(x.p.u)}" target="_blank" rel="noopener">${esc(x.p.l)} →</a>`:''}<button class="ghost" data-save="${x.id}" id="detSave">${saved.has(x.n)?'♥ Saved':'♡ Save'}</button></div>
   </div>`;
   show($('det'));
