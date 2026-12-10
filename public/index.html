@@ -433,6 +433,48 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 #fPost{padding-top:0}
 .lside h2+ol{margin-top:12px}
 .lh2.pfirst{border-top:0;padding-top:0;margin-top:4px}
+.aslead{max-width:760px;color:#3c4043;margin:0 0 18px}
+.asgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.asapp{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-top:8px;background:#fff}
+.asapp b{flex:1;min-width:0;overflow-wrap:anywhere}.asapp span{color:var(--mute);font-size:13px;white-space:nowrap}
+.asx{background:none;border:0;color:#b3261e;cursor:pointer;font-size:14px;padding:6px;min-height:36px}
+.asadd{margin-top:10px;border:1px dashed #c4c7c5;border-radius:6px;padding:10px 12px}
+.asadd summary{cursor:pointer;color:#1a73e8;font-weight:700;min-height:28px}
+.asadd[open]{display:grid;gap:6px}
+.asfile{color:#1a73e8;text-decoration:underline;cursor:pointer}.asfile input{position:absolute;width:1px;height:1px;opacity:0}
+.asfact{display:flex;gap:8px;align-items:center;background:#e8f0fe;color:#1967d2;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:14px}
+.asfact span{flex:1}
+.asfactrow{display:flex;gap:8px;margin-top:8px}.asfactrow input{flex:1}
+.asmodes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.asmode{text-align:left;border:1px solid #c4c7c5;border-radius:6px;background:#fff;padding:12px;cursor:pointer;display:grid;gap:3px;min-height:64px}
+.asmode span{font-size:13px;color:var(--mute)}
+.asmode[aria-checked=true]{border:2px solid #1a73e8;background:#f8fbff;padding:11px}
+.asuse{display:flex;flex-wrap:wrap;gap:6px}
+.asuse label{display:inline-flex;align-items:center;gap:6px;border:1px solid #c4c7c5;border-radius:16px;padding:6px 12px;font-size:14px;background:#fff;cursor:pointer}
+.asout{margin-top:24px}
+.asouthead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.astext{white-space:pre-wrap;line-height:1.65;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:#fff}
+.astext.tips{white-space:normal}.astext h3{font-size:16px;margin:12px 0 4px}.astext h3:first-child{margin-top:0}.astext ul{margin:0 0 6px;padding-left:20px}
+.astext mark.chk{background:#fef7e0;color:#8a5a00;border-bottom:2px dotted #f9ab00;padding:0 1px}
+.asmeter{display:flex;align-items:center;gap:10px;font-size:14px;margin:4px 0 10px;flex-wrap:wrap}
+.asbar{flex:1;min-width:160px;height:8px;border-radius:4px;background:#e8eaed;position:relative}
+.asbar i{position:absolute;left:0;top:0;height:8px;border-radius:4px}
+.asbar em{position:absolute;left:50%;top:-4px;height:16px;border-left:2px dashed #b3261e}
+.asok{color:#137333;font-weight:700}.asbad{color:#b3261e;font-weight:700}
+.assrc{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px;font-size:14px}
+.assrc .tag{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;margin-right:6px;background:#f1f3f4;color:#3c4043}
+.assrc .tag.f{background:#e8f0fe;color:#1967d2}.assrc .tag.q{background:#fef7e0;color:#8a5a00}
+.asnote{margin-top:12px}
+.asload{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.asspin{width:18px;height:18px;border:3px solid #d2e3fc;border-top-color:#1a73e8;border-radius:50%;animation:asr .8s linear infinite}
+@keyframes asr{to{transform:rotate(360deg)}}
+@media(max-width:820px){.asgrid{grid-template-columns:minmax(0,1fr)}.asmodes{grid-template-columns:1fr}}
+@media(max-width:1500px){.nl.hide-m{display:none}}
+@media(max-width:940px){#navPost{display:none}}
+a.nl{text-decoration:none}a.nl[aria-current=true]{text-decoration:none}
+.logo .wm small,.logo .wm span{white-space:nowrap}
+.lform input[type=number]{width:100%;font:16px Arial,sans-serif;border:1px solid #c4c7c5;border-radius:4px;padding:10px 12px;min-height:44px;background:#fff;max-width:180px}
+.lform input[type=number]:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 2px #d2e3fc}
 </style>
 </head>
 <body>
@@ -441,8 +483,9 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
   <a class="logo" href="#top" aria-label="Opplist home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#1a73e8"/><circle cx="10.5" cy="30" r="2.6" fill="#fff"/><path d="M13 30c6 0 9-1.5 9-5s-6-3.5-6-7 4-4.5 9-4.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><path d="M28 21V7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M28 7.5l7 3-7 3z" fill="#fff"/></svg><span class="wm"><span class="wm1">Opplist</span><span class="wm2">Student Opportunity Directory</span></span></a>
   <button class="nl hide-s" id="navSearch" aria-current="true">Directory</button>
   <button class="nl" id="navSaved">Saved<span class="badge" id="savedN" hidden>0</span></button>
-  <button class="nl hide-s" id="navHow">How it works</button>
-  <button class="nl hide-s" id="navAbout">About</button>
+  <button class="nl hide-s hide-m" id="navHow">How it works</button>
+  <button class="nl hide-s hide-m" id="navAbout">About</button>
+  <a class="nl hide-s" href="#assist" id="navAssist">Application help</a>
   <a class="nl hide-s" href="#post" id="navPost">Add opportunity</a>
   <a class="nl signin" href="#login" id="navLogin">Sign in</a>
   <button class="cta" id="navMatch">Get matched</button>
@@ -666,6 +709,66 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
     <div id="adList"></div>
   </div>
 </main>
+<main id="assistView" class="pview" hidden>
+  <div class="in">
+    <p class="crumb"><a href="#top" data-home>Home</a> <span aria-hidden="true">›</span> Assist with applications</p>
+    <h1>Assist with applications <span class="beta">Beta</span></h1>
+    <p class="aslead">Save your past applications once, then reuse your real stories for each new program. The assistant only uses facts from your applications and facts you add, and it shows where every fact came from.</p>
+    <div class="preview" id="asState" role="status" hidden></div>
+    <div class="asgrid" id="asBody" hidden>
+      <section class="lcard"><div class="lform">
+        <h2 class="lh2 pfirst">Your past applications</h2>
+        <div id="asApps"></div>
+        <details class="asadd" id="asAdd"><summary>Add an application</summary>
+          <label class="lf" for="asTitle">Name it</label>
+          <input id="asTitle" type="text" maxlength="120" placeholder="NASA-CHSLE essays">
+          <label class="lf" for="asText">Paste the text</label>
+          <textarea id="asText" rows="8" maxlength="15000" placeholder="Paste your essays and short answers here"></textarea>
+          <p class="lsm">Or <label class="asfile">upload a file<input type="file" id="asFile" accept=".txt,.md,.docx,.pdf"></label> (Word, PDF or text). <span id="asTextN">0</span>/15,000 characters</p>
+          <button class="cta lbtn" type="button" id="asSave">Save application</button>
+          <p class="lmsg" id="asAddMsg" role="status"></p>
+        </details>
+        <h2 class="lh2">Facts you've added</h2>
+        <p class="lsm">True things that aren't in your applications yet. The assistant can use these.</p>
+        <div id="asFacts"></div>
+        <div class="asfactrow"><input id="asFact" type="text" maxlength="300" placeholder="Built a rover arm for FRC in 2026" aria-label="New fact"><button type="button" class="ghost" id="asFactAdd">Add</button></div>
+        <p class="lmsg" id="asFactMsg" role="status"></p>
+      </div></section>
+      <section class="lcard"><div class="lform">
+        <h2 class="lh2 pfirst">What you're applying to</h2>
+        <label class="lf" for="asProg">Program</label>
+        <input id="asProg" type="text" list="asProgList" maxlength="200" placeholder="Search Opplist or type any program">
+        <datalist id="asProgList"></datalist>
+        <p class="lsm" id="asProgInfo"></p>
+        <label class="lf" for="asPrompt">Essay prompt <span class="opt-l">(optional)</span></label>
+        <textarea id="asPrompt" rows="3" maxlength="2000" placeholder="Why do you want to join this program?"></textarea>
+        <label class="lf" for="asWords">Word limit <span class="opt-l">(optional)</span></label>
+        <input id="asWords" type="number" min="50" max="2000" step="10" placeholder="250">
+        <h2 class="lh2">How can the assistant help?</h2>
+        <div class="asmodes" role="radiogroup" aria-label="Choose what you want">
+          <button type="button" class="asmode" data-mode="tips" role="radio" aria-checked="true"><b>Tips and strong points</b><span>What to highlight and what's missing</span></button>
+          <button type="button" class="asmode" data-mode="write" role="radio" aria-checked="false"><b>Draft or reword</b><span>Adapt your own writing</span></button>
+        </div>
+        <div id="asWrite" hidden>
+          <label class="opt pchk"><input type="radio" name="asW" value="reword" checked> Reword one past application (changes 50% or less)</label>
+          <select id="asTarget" aria-label="Application to reword"></select>
+          <label class="opt pchk"><input type="radio" name="asW" value="draft"> Make a new draft from my applications</label>
+        </div>
+        <fieldset class="lbirth"><legend class="lf">Use these applications</legend><div id="asUse" class="asuse"></div></fieldset>
+        <button class="cta lbtn" type="button" id="asGo">Get tips</button>
+        <p class="lmsg" id="asMsg" role="status"></p>
+      </div></section>
+    </div>
+    <section class="lcard asout" id="asOut" hidden aria-live="polite"><div class="lform">
+      <div class="asouthead"><h2 class="lh2 pfirst" id="asOutT">Result</h2><button type="button" class="ghost" id="asCopy">Copy text</button></div>
+      <div id="asMeter"></div>
+      <div id="asResult" class="astext"></div>
+      <div id="asSrc"></div>
+      <p class="lsm asnote" id="asNote"></p>
+      <div class="acts2"><button type="button" class="ghost" id="asAgain">Try again</button></div>
+    </div></section>
+  </div>
+</main>
 
 <section class="about" id="about"><div class="in">
   <h2>About this directory</h2>
@@ -677,7 +780,7 @@ a.lsm{color:#1a73e8;text-decoration:none}a.lsm:hover{text-decoration:underline}
 <footer><div class="in">
   <div class="fcols">
     <div><b class="fl">Opplist</b><p>Student Opportunity Directory<br>Serving students across California: the Bay Area, Sacramento & Central Valley, Central Coast, Los Angeles & Orange County, Inland Empire and San Diego.</p></div>
-    <div><b>Directory</b><ul><li><a href="#search">Search opportunities</a></li><li><a href="#types">Browse by type</a></li><li><a href="#how">How it works</a></li><li><a href="#post">Add your opportunity</a></li></ul></div>
+    <div><b>Directory</b><ul><li><a href="#search">Search opportunities</a></li><li><a href="#types">Browse by type</a></li><li><a href="#how">How it works</a></li><li><a href="#assist">Assist with applications</a></li><li><a href="#post">Add your opportunity</a></li></ul></div>
     <div><b>Using this site</b><ul><li>Sign in to sync saved programs</li><li>Listings last checked December 3, 2026</li><li>Confirm all details on official sites</li></ul></div>
   </div>
   <p class="legal">© 2026 Opplist. Independent student project. Program names belong to their respective organizations. Information is provided as-is for general guidance and may change without notice.</p>
@@ -1096,7 +1199,7 @@ function openDet(x){
     <p>${esc(c.t)}</p>
     <ul class="cvsrc">${c.s.map(k=>{const[kd,l,u]=CVSRC[k];return`<li><span class="srcTag ${kd}">${CVK[kd]}</span> <a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></li>`}).join('')}</ul>
     <p class="cvnote">These notes describe how admissions offices talk about this kind of program. They aren't ratings. Colleges care most about what you actually did and learned.</p>`})()}
-    <div class="dlinks"><a class="view" href="${esc(x.u)}" target="_blank" rel="noopener ugc">${x.community?'Apply on their site →':'Official site →'}</a>${x.p?`<a class="ghost" href="${esc(x.p.u)}" target="_blank" rel="noopener">${esc(x.p.l)} →</a>`:''}<button class="ghost" data-save="${x.id}" id="detSave">${saved.has(x.n)?'♥ Saved':'♡ Save'}</button></div>
+    <div class="dlinks"><button class="ghost" data-assist="${x.id}">Help me apply</button><a class="view" href="${esc(x.u)}" target="_blank" rel="noopener ugc">${x.community?'Apply on their site →':'Official site →'}</a>${x.p?`<a class="ghost" href="${esc(x.p.u)}" target="_blank" rel="noopener">${esc(x.p.l)} →</a>`:''}<button class="ghost" data-save="${x.id}" id="detSave">${saved.has(x.n)?'♥ Saved':'♡ Save'}</button></div>
   </div>`;
   show($('det'));
 }
@@ -1333,13 +1436,142 @@ $('adList').addEventListener('click',async e=>{const el=e.target.closest('.sub')
 {const ou=OPP.onUser;OPP.onUser=async(u,d)=>{await ou(u,d);$('aAdmin').hidden=!(api&&u&&api.isAdmin());
   if(location.hash==='#post')postState();if(location.hash==='#admin')adminLoad()}}
 
-const VIEWS={'#login':'loginView','#post':'postView','#admin':'adminView'};
+/* assist with applications (beta) */
+let asApps=[],asFacts=[],asMode='tips',asLast=null;
+$('asProgList').innerHTML=D.filter(x=>!x.community).map(x=>`<option value="${esc(x.n)}">`).join('');
+const progOf=()=>{const n=$('asProg').value.trim();return D.find(x=>x.n===n)||null};
+function progInfo(){const x=progOf();$('asProgInfo').textContent=x?`${x.o} · ${TYPES[x.t]} · Grades ${x.g[0]}–${x.g[1]}. The assistant will use this listing's details.`:''}
+$('asProg').addEventListener('input',progInfo);
+function asState(){const st=$('asState'),body=$('asBody');
+  if(!api){st.innerHTML='<b>The assistant isn\'t switched on yet.</b>';st.hidden=false;body.hidden=true;return false}
+  if(!user||!prof){st.innerHTML='<b>Sign in to use the application assistant.</b> Your past applications are saved privately to your account. <a href="#login">Sign in or create a free account</a>';st.hidden=false;body.hidden=true;$('asOut').hidden=true;return false}
+  st.hidden=true;body.hidden=false;return true}
+async function asLoad(){if(!asState())return;progInfo();
+  try{[asApps,asFacts]=await Promise.all([api.listApps(user.uid),api.listFacts(user.uid)])}catch(e){$('asMsg').textContent='Couldn\'t load your saved applications. '+ferr(e);return}
+  asRender()}
+const wc=s=>(s.match(/\S+/g)||[]).length;
+function asRender(){
+  asApps.sort((a,b)=>(b.ms||0)-(a.ms||0));
+  $('asApps').innerHTML=asApps.length?asApps.map(a=>`<div class="asapp" data-id="${esc(a.id)}"><b>${esc(a.title)}</b><span>${wc(a.text).toLocaleString()} words</span><button type="button" class="asx" data-delapp aria-label="Delete ${esc(a.title)}">Delete</button></div>`).join(''):'<p class="lsm">No applications saved yet. Add your first one below.</p>';
+  $('asAdd').open=!asApps.length||$('asAdd').open;
+  $('asFacts').innerHTML=asFacts.map(f=>`<div class="asfact" data-id="${esc(f.id)}"><span>${esc(f.text)}</span><button type="button" class="asx" data-delfact aria-label="Delete fact">×</button></div>`).join('');
+  const keep=new Set([...$('asUse').querySelectorAll('input')].filter(i=>!i.checked).map(i=>i.value));
+  $('asUse').innerHTML=asApps.length?asApps.map(a=>`<label><input type="checkbox" value="${esc(a.id)}"${keep.has(a.id)?'':' checked'}>${esc(a.title)}</label>`).join(''):'<p class="lsm">Saved applications will show up here.</p>';
+  const tv=$('asTarget').value;$('asTarget').innerHTML=asApps.map(a=>`<option value="${esc(a.id)}">${esc(a.title)}</option>`).join('');if(asApps.some(a=>a.id===tv))$('asTarget').value=tv}
+$('asText').addEventListener('input',()=>$('asTextN').textContent=$('asText').value.length.toLocaleString());
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+const MAMMOTH='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',PDFW='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+async function fileText(f){const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='txt'||ext==='md')return await f.text();
+  if(ext==='docx'){await loadScript(MAMMOTH);return(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(ext==='pdf'){await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+    const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let out=[];
+    for(let p=1;p<=Math.min(pdf.numPages,30);p++){const c=await(await pdf.getPage(p)).getTextContent();out.push(c.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join(''))}return out.join('\n\n')}
+  throw new Error('type')}
+$('asFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const m=$('asAddMsg');m.classList.remove('err');m.textContent='Reading '+f.name+'…';
+  if(f.size>8e6){m.textContent='That file is too big. Try one under 8 MB.';m.classList.add('err');return}
+  try{let s=(await fileText(f)).replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+    if(!s){m.textContent='Couldn\'t find any text in that file. If it\'s a scanned PDF, paste the text instead.';m.classList.add('err');return}
+    if(s.length>15000){s=s.slice(0,15000);m.textContent='Loaded. It was long, so only the first 15,000 characters were kept.'}else m.textContent='Loaded. Check the text, then save.';
+    $('asText').value=s;$('asTextN').textContent=s.length.toLocaleString();if(!$('asTitle').value.trim())$('asTitle').value=f.name.replace(/\.[^.]+$/,'').slice(0,120)}
+  catch(err){m.textContent=err.message==='type'?'Use a Word (.docx), PDF or text file.':'Couldn\'t read that file. Try pasting the text instead.';m.classList.add('err')}
+  e.target.value=''});
+$('asSave').addEventListener('click',async()=>{const m=$('asAddMsg');m.classList.remove('err');
+  const title=$('asTitle').value.trim(),text=$('asText').value.trim();
+  if(!title||!text){m.textContent='Add a name and the text of the application.';m.classList.add('err');return}
+  if(asApps.length>=20){m.textContent='You can save up to 20 applications. Delete one first.';m.classList.add('err');return}
+  $('asSave').disabled=true;try{const id=await api.addApp(user.uid,{title,text});asApps.push({id,title,text,ms:Date.now()});$('asTitle').value='';$('asText').value='';$('asTextN').textContent='0';m.textContent='Saved.';$('asAdd').open=false;asRender()}
+  catch(err){m.textContent=ferr(err);m.classList.add('err')}$('asSave').disabled=false});
+$('asApps').addEventListener('click',async e=>{const b=e.target.closest('[data-delapp]');if(!b)return;const id=b.closest('.asapp').dataset.id,a=asApps.find(a=>a.id===id);
+  if(!confirm(`Delete "${a.title}"? This can't be undone.`))return;try{await api.delApp(user.uid,id);asApps=asApps.filter(a=>a.id!==id);asRender()}catch(err){alert(ferr(err))}});
+async function addFact(){const v=$('asFact').value.trim(),m=$('asFactMsg');m.textContent='';if(!v)return;
+  if(asFacts.length>=30){m.textContent='You can add up to 30 facts.';return}
+  try{const id=await api.addFact(user.uid,v);asFacts.push({id,text:v});$('asFact').value='';asRender()}catch(err){m.textContent=ferr(err)}}
+$('asFactAdd').addEventListener('click',addFact);$('asFact').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFact()}});
+$('asFacts').addEventListener('click',async e=>{const b=e.target.closest('[data-delfact]');if(!b)return;const id=b.closest('.asfact').dataset.id;
+  try{await api.delFact(user.uid,id);asFacts=asFacts.filter(f=>f.id!==id);asRender()}catch(err){alert(ferr(err))}});
+function setMode(m){asMode=m;document.querySelectorAll('.asmode').forEach(b=>b.setAttribute('aria-checked',b.dataset.mode===m));$('asWrite').hidden=m!=='write';
+  $('asGo').textContent=m==='tips'?'Get tips':document.querySelector('[name=asW]:checked').value==='reword'?'Reword it':'Write a draft'}
+document.querySelectorAll('.asmode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.querySelectorAll('[name=asW]').forEach(r=>r.addEventListener('change',()=>setMode('write')));
+/* comparison helpers */
+const toks=s=>(s.toLowerCase().match(/[a-z0-9’']+/g)||[]);
+function changedPct(orig,neu){const a=toks(orig),b=toks(neu);if(!a.length||!b.length)return 100;
+  let prev=new Uint16Array(b.length+1),cur=new Uint16Array(b.length+1);
+  for(let i=1;i<=a.length;i++){for(let j=1;j<=b.length;j++)cur[j]=a[i-1]===b[j-1]?prev[j-1]+1:Math.max(prev[j],cur[j-1]);[prev,cur]=[cur,prev]}
+  return Math.round(100*(1-prev[b.length]/Math.max(a.length,b.length)))}
+function reusedPct(srcs,neu){const b=toks(neu);if(b.length<4)return 0;const sh=new Set();
+  srcs.forEach(s=>{const a=toks(s);for(let i=0;i+3<a.length;i++)sh.add(a.slice(i,i+4).join(' '))});
+  const cov=new Uint8Array(b.length);for(let i=0;i+3<b.length;i++)if(sh.has(b.slice(i,i+4).join(' ')))cov.fill(1,i,i+4);
+  return Math.round(100*cov.reduce((x,y)=>x+y,0)/b.length)}
+const COMMONW=new Set(["the", "a", "an", "and", "or", "but", "if", "then", "so", "this", "that", "these", "those", "there", "their", "they", "them", "it", "its", "we", "our", "you", "your", "he", "she", "his", "her", "my", "me", "i", "am", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did", "will", "would", "can", "could", "should", "may", "might", "must", "not", "no", "yes", "to", "of", "in", "on", "at", "by", "for", "with", "from", "about", "into", "over", "after", "before", "during", "while", "when", "where", "why", "how", "what", "who", "which", "all", "any", "each", "every", "some", "most", "more", "many", "much", "few", "one", "two", "three", "first", "last", "next", "also", "just", "very", "really", "as", "because", "than", "too", "out", "up", "down", "off", "new", "old", "own", "other", "such", "only", "same", "both", "either", "neither", "here", "now", "today", "yesterday", "tomorrow", "still", "yet", "even", "well", "hello", "dear", "sincerely", "thank", "thanks", "however", "although", "though", "since", "until", "unless", "whether", "through", "across", "between", "among", "within", "without", "around", "near", "far", "always", "never", "often", "sometimes", "usually", "being"]);
+function flagged(text,corpus){const known=new Set(toks(corpus));let n=0;
+  const html=esc(text).replace(/\b([A-Z][A-Za-z’'-]{1,}|\d[\d,]*(?:\.\d+)?%?|\$\d[\d,]*(?:\.\d+)?)/g,w=>{const k=w.toLowerCase().replace(/[$,%]/g,'');
+    if(w==='I'||COMMONW.has(k)||known.has(k)||known.has(w.toLowerCase()))return w;n++;return`<mark class="chk" title="Not found in your applications or facts">${w}</mark>`});
+  return{html,n}}
+function splitSources(t){const m=/\n\s*\**\s*SOURCES:?\s*\**\s*\n?/i.exec(t);return m?{body:t.slice(0,m.index).trim(),src:t.slice(m.index+m[0].length).trim()}:{body:t.trim(),src:''}}
+function tipsHTML(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  const h=/^#*\s*\**\s*(STRONGEST POINTS|HOW TO FIT THIS PROGRAM|GAPS TO FILL)\s*:?\s*\**\s*:?\s*(.*)$/i.exec(l);
+  if(h)return`<h3>${esc(h[1][0]+h[1].slice(1).toLowerCase())}</h3>`+(h[2]?`<ul><li>${esc(h[2])}</li></ul>`:'');
+  const b=/^([-*•]|\d+[.)])\s+(.*)$/.exec(l);return b?`<ul><li>${esc(b[2].replace(/\*\*/g,''))}</li></ul>`:`<p>${esc(l.replace(/\*\*/g,''))}</p>`}).join('').replace(/<\/ul><ul>/g,'')}
+function srcHTML(src,titles){const lines=src.split('\n').map(l=>l.replace(/^[-*•]\s*/,'').trim()).filter(Boolean);if(!lines.length)return'';
+  return`<h3 class="lh2">Where each fact came from</h3><ul class="assrc">`+lines.map(l=>{const m=/^(.*?)\s*\[\s*"?([^\]"]+)"?\s*\]\s*$/.exec(l);
+    if(!m)return`<li><span class="tag q">No source given</span>${esc(l)}</li>`;
+    const s=m[2].trim(),fact=/added fact/i.test(s),ok=fact||titles.some(t=>t.toLowerCase()===s.toLowerCase());
+    return`<li><span class="tag ${fact?'f':ok?'':'q'}">${esc(fact?'You added':ok?s:'Check: '+s)}</span>${esc(m[1])}</li>`}).join('')+'</ul>'}
+async function callAssist(payload){const tok=await api.idToken();
+  const r=await fetch('/api/assist',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(payload)});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(d.message||(r.status===404?'The assistant isn\'t set up on this copy of the site.':'The assistant had a problem. Try again in a moment.'));
+  return d.text||''}
+$('asGo').addEventListener('click',async()=>{const m=$('asMsg');m.classList.remove('err');m.textContent='';
+  const err=t=>{m.textContent=t;m.classList.add('err')};
+  const name=$('asProg').value.trim();if(!name)return err('Enter the program you\'re applying to.');
+  const use=[...$('asUse').querySelectorAll('input:checked')].map(i=>i.value);const chosen=asApps.filter(a=>use.includes(a.id));
+  const kind=asMode==='tips'?'tips':document.querySelector('[name=asW]:checked').value;
+  let target=-1,srcs=chosen;
+  if(kind==='reword'){const tid=$('asTarget').value;const t=asApps.find(a=>a.id===tid);if(!t)return err('Pick which application to reword.');
+    srcs=[t,...chosen.filter(a=>a.id!==tid)];target=0}
+  if(!srcs.length&&!asFacts.length)return err('Save at least one application first.');
+  const tot=srcs.reduce((n,a)=>n+a.text.length,0);if(tot>40000)return err('That\'s too much text at once. Uncheck some applications.');
+  const x=progOf();
+  const payload={mode:kind,target,program:{name,org:x?x.o:'',info:x?`${TYPES[x.t]}. ${x.desc} Eligibility: ${x.e}`:''},prompt:$('asPrompt').value.trim(),words:+$('asWords').value||0,
+    sources:srcs.map(a=>({title:a.title,text:a.text})),facts:asFacts.map(f=>f.text)};
+  asLast=payload;await runAssist(payload)});
+$('asAgain').addEventListener('click',()=>{if(asLast)runAssist({...asLast,lastChange:0})});
+async function runAssist(payload){const out=$('asOut');out.hidden=false;$('asMeter').innerHTML='';$('asSrc').innerHTML='';$('asNote').textContent='';
+  $('asOutT').textContent=payload.mode==='tips'?'Tips and strong points':payload.mode==='reword'?'Reworded application':'Draft';
+  $('asResult').className='astext';$('asResult').innerHTML='<div class="asload"><span class="asspin"></span>Working on it. This usually takes 10 to 30 seconds.</div>';
+  $('asGo').disabled=true;$('asAgain').disabled=true;out.scrollIntoView({behavior:'smooth',block:'start'});
+  try{let text=await callAssist(payload),pct=0,retried=false;
+    const corpus=[payload.program.name,payload.program.org,payload.program.info,payload.prompt,...payload.sources.map(s=>s.title+' '+s.text),...payload.facts].join(' ');
+    if(payload.mode==='tips'){$('asResult').className='astext tips';$('asResult').innerHTML=tipsHTML(text);
+      $('asNote').textContent='Tips only use what\'s in your applications and facts. Answering the "gaps" questions and adding them as facts gives the assistant more to work with.';}
+    else{let{body,src}=splitSources(text);
+      if(payload.mode==='reword'){pct=changedPct(payload.sources[0].text,body);
+        if(pct>50){$('asResult').innerHTML='<div class="asload"><span class="asspin"></span>That version changed '+pct+'% of your words. Trying again to keep more of your writing…</div>';
+          try{const t2=await callAssist({...payload,lastChange:pct});const s2=splitSources(t2),p2=changedPct(payload.sources[0].text,s2.body);retried=true;if(p2<pct){body=s2.body;src=s2.src;pct=p2}}catch(e){}}
+        const ok=pct<=50;$('asMeter').innerHTML=`<div class="asmeter"><span>Changed from your original</span><span class="asbar"><i style="width:${Math.min(pct,100)}%;background:${ok?'#1e8e3e':'#d93025'}"></i><em></em></span><span class="${ok?'asok':'asbad'}">${pct}%</span><span class="lsm">limit 50%</span></div>`+
+          (ok?'':`<p class="lmsg err">This version still changes more than half of your words${retried?', even after a second try':''}. Use "Try again", give a shorter prompt, or edit it yourself.</p>`)}
+      else{const r=reusedPct(payload.sources.map(s=>s.text),body);$('asMeter').innerHTML=`<div class="asmeter"><span>Wording taken from your applications</span><span class="asbar"><i style="width:${r}%;background:#1a73e8"></i></span><span class="asok" style="color:#1967d2">${r}%</span></div>`}
+      const f=flagged(body,corpus);$('asResult').innerHTML=f.html;$('asResult').dataset.plain=body;
+      $('asSrc').innerHTML=srcHTML(src,payload.sources.map(s=>s.title));
+      $('asNote').textContent=(f.n?`${f.n} highlighted ${f.n===1?'word isn\'t':'words aren\'t'} in your applications or facts, so check ${f.n===1?'it':'them'} before using this. `:'')+'Treat this as a starting point in your own voice. Some programs don\'t allow AI-written essays, so check each program\'s rules.'}
+    if(payload.mode==='tips')$('asResult').dataset.plain=text;
+  }catch(e){$('asResult').innerHTML=`<p class="lmsg err">${esc(e.message||'Something went wrong.')}</p>`}
+  $('asGo').disabled=false;$('asAgain').disabled=false}
+$('asCopy').addEventListener('click',async()=>{const t=$('asResult').dataset.plain||$('asResult').textContent;try{await navigator.clipboard.writeText(t);$('asCopy').textContent='Copied'}catch(e){$('asCopy').textContent='Select and copy'}setTimeout(()=>$('asCopy').textContent='Copy text',2000)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-assist]');if(!b)return;const x=D[+b.dataset.assist];hide($('det'));$('asProg').value=x.n;location.hash='#assist'});
+{const ou2=OPP.onUser;OPP.onUser=async(u,d)=>{await ou2(u,d);if(location.hash==='#assist')asLoad()}}
+
+const VIEWS={'#login':'loginView','#post':'postView','#admin':'adminView','#assist':'assistView'};
 function route(){const v=VIEWS[location.hash]||null,login=v==='loginView';
-  ['loginView','postView','adminView'].forEach(id=>$(id).hidden=id!==v);$('main').hidden=!!v;document.querySelector('.about').hidden=!!v;
-  $('navLogin').setAttribute('aria-current',login);$('navPost').setAttribute('aria-current',v==='postView');
+  ['loginView','postView','adminView','assistView'].forEach(id=>$(id).hidden=id!==v);$('main').hidden=!!v;document.querySelector('.about').hidden=!!v;
+  $('navLogin').setAttribute('aria-current',login);$('navPost').setAttribute('aria-current',v==='postView');$('navAssist').setAttribute('aria-current',v==='assistView');
   if(v){$('navSearch').setAttribute('aria-current','false');$('navSaved').setAttribute('aria-current','false');window.scrollTo(0,0)}else navState();
   if(v==='postView')postState();
   if(v==='adminView')adminLoad();
+  if(v==='assistView')asLoad();
   if(login){if(user&&prof)showAccount();else if(user)lView('prof');else if($('fIn').hidden&&$('fUp').hidden)lView('in');setTimeout(()=>{const f=document.querySelector('#loginView form:not([hidden]) input');if(f)f.focus()},50)}}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('[data-home]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash='';route();window.scrollTo(0,0)}));
@@ -1366,7 +1598,14 @@ if(!FIREBASE_CONFIG||!OPP){OPP&&OPP.ready(null)}else{
       reset:e=>A.sendPasswordResetEmail(auth,e),
       signOut:()=>A.signOut(auth),
       save:(uid,d)=>F.setDoc(ref(uid),{...d,updated:F.serverTimestamp()},{merge:true}),
-      remove:async uid=>{await F.deleteDoc(ref(uid));await A.deleteUser(auth.currentUser)},
+      remove:async uid=>{for(const c of ['apps','facts']){try{const s=await F.getDocs(F.collection(db,'users',uid,c));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)))}catch(e){}}await F.deleteDoc(ref(uid));await A.deleteUser(auth.currentUser)},
+      idToken:()=>auth.currentUser.getIdToken(),
+      listApps:async uid=>subs(await F.getDocs(F.collection(db,'users',uid,'apps'))),
+      addApp:async(uid,d)=>(await F.addDoc(F.collection(db,'users',uid,'apps'),{title:d.title.slice(0,120),text:d.text.slice(0,15000),created:F.serverTimestamp()})).id,
+      delApp:(uid,id)=>F.deleteDoc(F.doc(db,'users',uid,'apps',id)),
+      listFacts:async uid=>subs(await F.getDocs(F.collection(db,'users',uid,'facts'))),
+      addFact:async(uid,text)=>(await F.addDoc(F.collection(db,'users',uid,'facts'),{text:text.slice(0,300),created:F.serverTimestamp()})).id,
+      delFact:(uid,id)=>F.deleteDoc(F.doc(db,'users',uid,'facts',id)),
       isAdmin:()=>!!auth.currentUser&&ADMINS.includes((auth.currentUser.email||'').toLowerCase()),
       submit:async(d,who)=>{const r=F.doc(F.collection(db,'submissions')),b=F.writeBatch(db),uid=auth.currentUser.uid;
         b.set(r,{...d,uid,status:'pending',created:F.serverTimestamp()});b.set(F.doc(db,'submissionContacts',r.id),{uid,email:auth.currentUser.email||'',name:String(who.name).slice(0,80),adult:who.adult===true});await b.commit();return r.id},

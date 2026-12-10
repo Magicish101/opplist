@@ -1,15 +1,65 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each student can only read and write their own profile.
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // Replace with the Google account email you review submissions with (keep the quotes).
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['REVIEWER_EMAIL@gmail.com'];
+    }
+    function str(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+
+    // Student profile and synced saved list.
     match /users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read, delete: if isMe(uid);
+      allow create, update: if isMe(uid)
         && request.resource.data.keys().hasOnly(['first', 'grade', 'area', 'saved', 'updated'])
         && (!('first' in request.resource.data) || (request.resource.data.first is string && request.resource.data.first.size() <= 40))
         && (!('saved' in request.resource.data) || (request.resource.data.saved is list && request.resource.data.saved.size() <= 300));
+
+      // Application assistant: past applications (private to the student).
+      match /apps/{id} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['title', 'text', 'created'])
+          && str(request.resource.data.title, 120) && str(request.resource.data.text, 15000);
+      }
+      // Application assistant: facts the student added (private).
+      match /facts/{id} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['text', 'created'])
+          && str(request.resource.data.text, 300);
+      }
     }
-    // Everything else is closed.
+
+    // "Add your opportunity" submissions. Approved ones are public.
+    match /submissions/{id} {
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid', 'status', 'created', 'n', 'o', 't', 'i', 'g1', 'g2', 'c', 'held', 'elig', 'date', 'desc', 'e', 'u', 'lv'])
+        && str(request.resource.data.n, 100) && str(request.resource.data.o, 100)
+        && str(request.resource.data.desc, 500) && str(request.resource.data.u, 300)
+        && request.resource.data.u.matches('https://.*')
+        && request.resource.data.i is list && request.resource.data.i.size() <= 3;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewed'])
+        && request.resource.data.status in ['approved', 'rejected', 'pending'];
+      allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+    // Poster's name and email for each submission: only the poster and reviewers can read.
+    match /submissionContacts/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'adult'])
+        && str(request.resource.data.name, 80) && request.resource.data.adult == true;
+      allow read, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
