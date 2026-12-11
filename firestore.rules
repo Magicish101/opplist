@@ -6,7 +6,7 @@ service cloud.firestore {
     // Replace with the Google account email you review submissions with (keep the quotes).
     function isAdmin() {
       return signedIn() && request.auth.token.email_verified == true
-        && request.auth.token.email in ['REVIEWER_EMAIL@gmail.com'];
+        && request.auth.token.email in ['ishaan1003@gmail.com'];
     }
     function str(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
 
