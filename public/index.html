@@ -478,9 +478,50 @@ html,body{overflow-x:clip}
 @media(max-width:420px){nav .logo{padding-right:8px}.logo .wm .wm2{display:none}}
 .lform input[type=number]{width:100%;font:16px Arial,sans-serif;border:1px solid #c4c7c5;border-radius:4px;padding:10px 12px;min-height:44px;background:#fff;max-width:180px}
 .lform input[type=number]:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 2px #d2e3fc}
+
+/* ---- fluid layer: soft moving color background, frosted glass, smooth motion ---- */
+html{scroll-behavior:smooth}
+body{background:#f3f6fc !important}
+.fluidbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#f6f8fd 0%,#eef2fb 100%)}
+.fluidbg i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.fluidbg i:nth-child(1){background:#8ab4f8;left:-18vmax;top:-22vmax;animation:fb1 36s ease-in-out infinite alternate}
+.fluidbg i:nth-child(2){background:#c9a2f7;right:-22vmax;top:2vmax;opacity:.42;animation:fb2 44s ease-in-out infinite alternate}
+.fluidbg i:nth-child(3){background:#7fdcc8;left:6vmax;bottom:-30vmax;opacity:.4;animation:fb3 50s ease-in-out infinite alternate}
+.fluidbg i:nth-child(4){background:#ffc9a8;right:-6vmax;bottom:-24vmax;opacity:.38;animation:fb4 58s ease-in-out infinite alternate}
+@keyframes fb1{to{transform:translate(20vmax,16vmax) scale(1.18)}}
+@keyframes fb2{to{transform:translate(-18vmax,22vmax) scale(.86)}}
+@keyframes fb3{to{transform:translate(24vmax,-14vmax) scale(1.12)}}
+@keyframes fb4{to{transform:translate(-22vmax,-18vmax) scale(1.2)}}
+.util,.hero,.results,.how,.about,.pview,.types,.search,main{background:transparent !important;border:0 !important}
+nav .cta{flex-shrink:0;white-space:nowrap}
+@media(max-width:420px){nav .in{gap:2px}nav .nl{padding:8px 8px}nav .cta{padding:8px 12px !important;font-size:14px}}
+footer{background:rgba(255,255,255,.45) !important;border-top:1px solid rgba(255,255,255,.7) !important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+nav{background:rgba(255,255,255,.62) !important;backdrop-filter:blur(24px) saturate(180%) !important;-webkit-backdrop-filter:blur(24px) saturate(180%) !important;border-bottom:1px solid rgba(255,255,255,.7) !important}
+.panelBox,.lcard,dialog{background:rgba(255,255,255,.72) !important;backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.8) !important;border-radius:20px !important;box-shadow:0 10px 40px rgba(40,60,110,.10) !important}
+.glance,.card,.tcard,.sub,.asapp,.astext,.asmode,.pints label,.asuse label,.adtabs button{background:rgba(255,255,255,.74) !important;border:1px solid rgba(255,255,255,.85) !important;box-shadow:0 2px 12px rgba(40,60,110,.06)}
+.glance,.card,.tcard{border-radius:16px !important}
+.card{transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(40,60,110,.13);background:rgba(255,255,255,.9) !important}
+.asmode[aria-checked=true],.tcard[aria-pressed=true]{border-color:#1a73e8 !important;box-shadow:inset 0 0 0 1.5px #1a73e8,0 6px 20px rgba(26,115,232,.12) !important}
+dialog::backdrop{background:rgba(30,40,70,.28) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cta,.ghost,.nl,.opt,.tcard,.asmode,.chip{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s,color .25s}
+.cta:active,.ghost:active,.tcard:active,.asmode:active,.chip:active{transform:scale(.97)}
+.cta{border-radius:999px !important}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes viewin{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#list .card{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+#list .card:nth-child(2){animation-delay:.04s}#list .card:nth-child(3){animation-delay:.08s}#list .card:nth-child(4){animation-delay:.12s}
+#list .card:nth-child(5){animation-delay:.16s}#list .card:nth-child(6){animation-delay:.2s}#list .card:nth-child(7){animation-delay:.24s}
+#list .card:nth-child(8){animation-delay:.28s}#list .card:nth-child(n+9){animation-delay:.3s}
+#main,.pview,.astext,#asOut{animation:viewin .55s cubic-bezier(.2,.8,.2,1) both}
+dialog[open]{animation:pop .45s cubic-bezier(.2,.9,.25,1) both}
+.hero h1{animation:viewin .8s cubic-bezier(.2,.8,.2,1) both}.hero .lead,.hero p{animation:viewin .8s .12s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.fluidbg i,#list .card,#main,.pview,dialog[open],.hero h1,.hero p,.astext,#asOut{animation:none !important}.card:hover{transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="fluidbg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="util"><div class="in"><span>A free directory of opportunities for California students in grades 6–12</span><span class="utR">Listings last checked <b>December 3, 2026</b></span></div></div>
 <nav><div class="in">
   <a class="logo" href="#top" aria-label="Opplist home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#1a73e8"/><circle cx="10.5" cy="30" r="2.6" fill="#fff"/><path d="M13 30c6 0 9-1.5 9-5s-6-3.5-6-7 4-4.5 9-4.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="0.1 4.2"/><path d="M28 21V7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M28 7.5l7 3-7 3z" fill="#fff"/></svg><span class="wm"><span class="wm1">Opplist</span><span class="wm2">Student Opportunity Directory</span></span></a>
